@@ -2,7 +2,7 @@
 
 **Feature Branch**: `1-front-door-agent`
 **Created**: 2026-01-20
-**Last Updated**: 2026-02-06
+**Last Updated**: 2026-02-26
 **Status**: Draft
 **Input**: User description: "Universal Front Door Support Agent - Three-agent system for routing student support requests to correct departments, creating tickets, retrieving knowledge, and escalating complex issues to humans"
 
@@ -21,6 +21,7 @@ The `frontend/.env` file must have `VITE_API_BASE_URL=` (empty). Setting it to `
 ### Rule 2: Vite proxy must target `127.0.0.1`, not `localhost`
 
 In `frontend/vite.config.ts`, the proxy target must be `http://127.0.0.1:8000` (explicit IPv4). Using `http://localhost:8000` can fail because:
+
 - Vite (Node.js) may resolve `localhost` to IPv6 `::1`
 - Uvicorn binds to IPv4 `0.0.0.0` by default
 - The IPv4/IPv6 mismatch causes silent 500 errors with empty response bodies
@@ -29,11 +30,19 @@ In `frontend/vite.config.ts`, the proxy target must be `http://127.0.0.1:8000` (
 
 The backend must start with `--host 0.0.0.0` so it accepts connections from the Vite proxy and Codespaces port forwarding. This is already configured in the startup command.
 
+## Azure Deployment Reliability Requirements
+
+These requirements are based on validated deployment behavior in GitHub Codespaces and constrained enterprise subscriptions.
+
+1. Interactive browser login MAY be blocked by Conditional Access (`AADSTS53003`) for Azure CLI/azd. The deployment workflow MUST support non-interactive service principal authentication.
+2. Infrastructure templates MUST allow Cosmos DB region decoupling from app-hosting region to handle regional capacity constraints.
+3. Deployment documentation MUST include provider registration prerequisites (`Microsoft.App`, `Microsoft.Web`) and a fallback path when registration requires subscription-level admin rights.
+
 ## Vision
 
 Create a single, intelligent entry point that receives any student support request, detects intent, routes to the correct department, creates tickets in appropriate systems, retrieves relevant knowledge, and escalates complex or policy-related issues to humans—eliminating the "47 front doors" problem and increasing first-contact resolution from 40% to 65%.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Submit Standard Support Request (Priority: P1)
 
@@ -150,11 +159,12 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - What happens when the knowledge base has a highly relevant answer for a low-priority query?
   - System returns KB articles without creating a ticket (KB self-service mode), avoiding unnecessary ticket volume
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
 **Intent Detection & Entity Extraction**
+
 - **FR-001**: System MUST analyze natural language queries and detect intent from 28+ categories including: password_reset, login_issues, account_locked, transcript_request, grade_inquiry, enrollment_verification, financial_aid_inquiry, tuition_payment, refund_request, facilities_issue, maintenance_request, room_booking, course_enrollment, add_drop, registration_hold, parking_permit, id_card, housing, grade_appeal, withdrawal_request, waiver_request, work_study, general_question, department_contact, ticket_status, request_followup, request_human, speak_to_person (using LLM-based classification with few-shot prompting)
 - **FR-002**: System MUST extract entities from queries including: building names, course codes (pattern: 2-4 uppercase letters + 3-4 digits), dates, urgency indicators, and system names (Canvas, Blackboard, Banner, Workday, Outlook, VPN)
 - **FR-003**: System MUST calculate a confidence score (0.0-1.0) for each intent detection
@@ -162,6 +172,7 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **FR-005**: System MUST analyze sentiment to detect frustrated or urgent tones (classifying as NEUTRAL, FRUSTRATED, URGENT, or SATISFIED)
 
 **Routing & Decision Making**
+
 - **FR-006**: System MUST route queries to one of these departments: IT, HR, Registrar, Financial Aid, Facilities, Student Affairs, Campus Safety, or ESCALATE_TO_HUMAN
 - **FR-007**: System MUST escalate to human when confidence score is below 0.70 and clarification attempts have been exhausted (max 3)
 - **FR-008**: System MUST escalate to human when policy keywords are detected: appeal, waiver, exception, override, refund, withdrawal deadline
@@ -173,18 +184,21 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **FR-014**: System MUST set SLA expectations based on priority: URGENT=1 hour, HIGH=4 hours, MEDIUM=24 hours, LOW=72 hours
 
 **Ticket Creation & Knowledge Retrieval**
+
 - **FR-015**: System MUST create tickets in the university ticketing system with: ticket ID (format: TKT-{DEPT}-{YYYYMMDD}-{SEQ}, validated by pattern `^TKT-[A-Z]{2,3}-\d{8}-\d{4}$`), department, priority, description, student context
 - **FR-016**: System MUST retrieve top 3 relevant knowledge base articles for each query
 - **FR-016a**: System MAY skip ticket creation for LOW/MEDIUM priority queries when a knowledge base article with relevance score >= 0.5 provides self-service resolution (KB-only mode)
 - **FR-017**: System MUST display knowledge articles with title, URL, and relevance indicator
 
 **Session & Audit**
+
 - **FR-018**: System MUST maintain session context across multi-turn conversations (stateful), with a maximum of 50 conversation turns per session
 - **FR-019**: System MUST store session history including: student_id (SHA-256 hashed, 64-character), conversation intents, ticket IDs created
 - **FR-020**: System MUST log audit trail: user_id (hashed), query timestamp, detected intent, confidence score, routed department, ticket_id, PII flag, escalation status, escalation reason (required when escalated), sentiment, response time (ms)
 - **FR-021**: System MUST NOT log raw query text containing PII beyond audit requirements; PII-containing messages MUST be excluded from ticket descriptions
 
 **Boundaries (What System Must NOT Do)**
+
 - **FR-022**: System MUST NOT approve refunds, waivers, or policy exceptions
 - **FR-023**: System MUST NOT modify student records (grades, enrollment, financial data)
 - **FR-024**: System MUST NOT access FERPA-protected data beyond routing context
@@ -192,6 +206,7 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **FR-026**: System MUST NOT make enrollment or financial decisions
 
 **User Interface**
+
 - **FR-027**: System MUST provide a web chat interface accessible 24/7
 - **FR-028**: System MUST display ticket ID prominently with ability to copy to clipboard
 - **FR-029**: System MUST always display option to speak to a human (persistent "Talk to a Human" button in the application header)
@@ -202,6 +217,7 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **FR-034**: System MUST provide skip-to-content navigation, ARIA roles/labels on all interactive elements, keyboard navigation (Enter to send, Shift+Enter for newline), and a screen reader live region for chat messages
 
 **Administration**
+
 - **FR-035**: System MUST provide an admin dashboard for viewing, filtering (by status and department), updating, and deleting support tickets
 - **FR-036**: System MUST allow administrators to update ticket status, assignee, and resolution notes
 - **FR-037**: System MUST provide a branding configuration system allowing administrators to customize: institution logo URL, primary color, institution name, and tagline — with changes applied dynamically via CSS variables and live preview
@@ -209,9 +225,13 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **FR-039**: System MUST provide a direct knowledge base search endpoint for querying articles by search term, department, and result limit
 
 **Service Architecture**
+
 - **FR-040**: System MUST implement a three-agent pipeline architecture: QueryAgent (intent analysis) → RouterAgent (routing decisions) → ActionAgent (ticket creation and KB retrieval), with each agent having bounded authority (QueryAgent CANNOT create tickets; RouterAgent CANNOT create tickets; ActionAgent CANNOT approve policies)
 - **FR-041**: All external service integrations (LLM, ticketing, knowledge base, session store, audit log, branding) MUST be abstracted behind interfaces with a dependency injection container, supporting both mock and production implementations
 - **FR-042**: System MUST support a mock mode for all services, enabling demo and development without external dependencies, controlled via a single configuration toggle
+- **FR-043**: Deployment workflow MUST support non-interactive authentication using service principal credentials for both `az` and `azd`
+- **FR-044**: Infrastructure templates MUST support separate `cosmosLocation` configuration so Cosmos DB can be provisioned in an alternate region when primary region capacity is unavailable
+- **FR-045**: Infrastructure outputs MUST provide deploy-time service endpoints and resource group values required by validation scripts (`AZURE_CONTAINERAPP_URL`, `AZURE_RESOURCE_GROUP`)
 
 ### Non-Functional Requirements
 
@@ -222,6 +242,8 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **NFR-005**: System MUST handle 500 concurrent users during peak registration periods. Rate limiting MUST be enforced (target: 100 requests per 60-second window per user).
 - **NFR-006**: System MUST be containerized (Docker) with multi-stage builds and non-root user execution for security
 - **NFR-007**: System MUST support deployment to Azure (Container Apps for backend, Static Web Apps for frontend) via Azure Developer CLI (azd) and Bicep infrastructure-as-code
+- **NFR-008**: Deployment MUST complete non-interactively in CI or Codespaces environments using service principal credentials and without browser prompts
+- **NFR-009**: Production deployment guidance MUST include mitigation steps for regional capacity failures (especially Cosmos DB) and provider registration blockers
 
 ### Key Entities
 
@@ -234,7 +256,7 @@ An administrator needs to manage incoming tickets, update their status, and conf
 - **KnowledgeArticle**: Represents a relevant help article including title, URL, and relevance score (0.0-1.0)
 - **BrandingConfig**: Represents institution branding including logo_url, primary_color, institution_name, and tagline — applied dynamically via CSS variables
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

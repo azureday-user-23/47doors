@@ -40,6 +40,21 @@ Complete these items **before participants arrive**:
 
 ## 7-Hour Timeline (9:00 AM - 4:00 PM)
 
+### Coach Escalation Playbook (Enterprise Azure Environments)
+
+Use this rapid triage sequence when multiple participants are blocked by Azure access issues:
+
+1. **Conditional Access block (`AADSTS53003`)**
+	- Switch affected participants to service principal auth workflow.
+2. **No subscription visibility for SP**
+	- Confirm RBAC assignment at subscription or resource-group scope.
+3. **`MissingSubscriptionRegistration` during `azd up`**
+	- Ask subscription admin to register `Microsoft.App` and `Microsoft.Web`.
+4. **Cosmos regional capacity errors**
+	- Move Cosmos to an allowed region (for example `canadacentral`) and keep app hosting region unchanged.
+5. **Lab continuity strategy**
+	- Keep participants progressing with backend-first deployment path; static frontend deployment can be a follow-on step.
+
 ### 9:00 - 9:30 | Welcome & Lab 00: Environment Setup (30 min)
 
 **Objectives:**
@@ -142,6 +157,8 @@ Complete these items **before participants arrive**:
 - Most common issue: Azure subscription permissions
 - Watch for: Expired tokens or wrong region endpoints
 - Escalate: Any persistent 403/401 errors to Azure admin immediately
+- If Node engine errors appear for Azure MCP, move participants to Node 20 before re-running checks
+- If CA blocks browser login, pivot to service principal auth immediately to preserve lab timing
 
 ---
 

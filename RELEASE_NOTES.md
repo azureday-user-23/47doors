@@ -1,5 +1,54 @@
 # 📋 Release Notes
 
+## Version 0.1.3 - Deployment Reliability & Lab Runbook Updates ☁️
+
+**Release Date**: 2026-02-26
+**Branch**: `main`
+**Status**: Stable
+
+---
+
+### 🔥 Major Improvements
+
+#### Azure Deployment Hardening (Lab 06)
+
+- **Added**: Service-principal-first authentication guidance for `az` and `azd` in Conditional Access environments (`AADSTS53003` fallback)
+- **Added**: Provider registration runbook for `Microsoft.App` and `Microsoft.Web`
+- **Fixed**: Key Vault naming reliability in Bicep (length/character-safe naming)
+- **Added**: Dedicated `cosmosLocation` support to decouple Cosmos region from app-hosting region
+- **Validated**: Cosmos deployment succeeds in `canadacentral` while ACA runs in `southcentralus`
+
+#### Lab Documentation Refresh (Especially Exercises)
+
+- **Updated**: Lab 02 README with Node 20+ requirement and modern Azure MCP package usage (`@azure/mcp`)
+- **Updated**: Lab 06 README and Exercise 06b with backend-first deploy path, non-interactive `azd up --no-prompt`, and real-world failure mitigations
+- **Updated**: Exercise 06a with deploy-safe dependency guidance to prevent Docker build failures from optional packages
+
+#### Coach Runbook Enhancements
+
+- **Expanded**: `coach-guide/TROUBLESHOOTING.md` with practical fixes for:
+  - `AADSTS53003` login failures
+  - Node 20 requirement for Azure MCP
+  - Missing provider registration
+  - Cosmos regional capacity constraints
+
+---
+
+### 📁 Files Updated (This Release)
+
+- `README.md`
+- `docs/specs/spec.md`
+- `docs/deployment/COST_ESTIMATION.md`
+- `coach-guide/TROUBLESHOOTING.md`
+- `labs/02-azure-mcp-setup/README.md`
+- `labs/06-deploy-with-azd/README.md`
+- `labs/06-deploy-with-azd/exercises/06a-local-docker.md`
+- `labs/06-deploy-with-azd/exercises/06b-azure-deployment.md`
+- `infra/main.bicep`
+- `infra/main.parameters.json`
+
+---
+
 ## Version 0.1.2 - Codespaces Proxy & Networking Fixes 🌐
 
 **Release Date**: 2026-02-26
@@ -11,12 +60,14 @@
 ### 🔥 Critical Fixes
 
 #### Frontend API Proxy — IPv4/IPv6 Mismatch
+
 - **Fixed**: Vite proxy target changed from `http://localhost:8000` to `http://127.0.0.1:8000` in `vite.config.ts`
 - **Root cause**: In Codespaces (Debian), Vite binds to IPv6 (`::1`) and resolves `localhost` to IPv6 in its proxy. Uvicorn binds to IPv4 (`0.0.0.0`). The proxy silently failed with HTTP 500 and an empty response body.
 - **Diagnosis**: `ss -tlnp | grep -E '8000|5173'` showed the address family mismatch
 - **Impact**: All API calls through the Vite proxy now succeed in Codespaces and local development
 
 #### Frontend .env — Removed hardcoded localhost backend URL
+
 - **Fixed**: `VITE_API_BASE_URL` in `frontend/.env` cleared (was `http://localhost:8000`)
 - **Root cause**: In Codespaces, the browser runs outside the container. Setting `VITE_API_BASE_URL=http://localhost:8000` caused the browser to call `localhost:8000` directly, bypassing the Vite proxy entirely. This resulted in `ERR_CONNECTION_REFUSED` and "Service temporarily unavailable" in the chat UI.
 - **Impact**: API calls now use relative paths (`/api/...`) and are correctly proxied by the Vite dev server
@@ -26,6 +77,7 @@
 ### 🔍 How to Diagnose
 
 If the frontend shows "Service temporarily unavailable" or 502 errors:
+
 1. Check `frontend/.env` — `VITE_API_BASE_URL` must be **empty** in Codespaces
 2. Check browser console — `ERR_CONNECTION_REFUSED` to `localhost:8000` means the env var is wrong
 3. Run `ss -tlnp | grep -E '8000|5173'` — if address families differ (IPv4 vs IPv6), update `vite.config.ts` proxy target to `http://127.0.0.1:8000`
@@ -51,6 +103,7 @@ If the frontend shows "Service temporarily unavailable" or 502 errors:
 ### 🔥 Critical Fixes
 
 #### Emergency Escalation System
+
 - **Fixed**: Emergency safety messages (harm, danger, threats) now properly escalate to human support
 - **Added**: Comprehensive safety keywords to sensitive topics detection:
   - `harm`, `hurt`, `hurting`, `harming`
@@ -60,11 +113,13 @@ If the frontend shows "Service temporarily unavailable" or 502 errors:
 - **Impact**: Student safety messages now receive immediate human attention with 1-hour response time
 
 #### Intent Classification
+
 - **Fixed**: Nonsensical clarification questions with duplicate options
 - **Improved**: Deduplication logic in clarification question generation
 - **Enhanced**: Intent examples for better "login issues" classification
 
 #### Test Infrastructure
+
 - **Fixed**: ActionAgent test failures with AsyncMock configuration
 - **Fixed**: CORS configuration for GitHub Codespaces environment
 - **Verified**: All core chat functionality tests passing
@@ -106,11 +161,13 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
 ### ✨ New Features
 
 #### 🤖 Three-Agent Architecture
+
 - **QueryAgent**: Intent detection with 30+ categories and entity extraction
 - **RouterAgent**: Smart routing to 7 departments with escalation logic
 - **ActionAgent**: Ticket creation and knowledge base retrieval
 
 #### 🎯 Intent Detection
+
 - LLM-based classification with few-shot prompting
 - Supports 30+ intent categories including:
   - Account access (password reset, login issues)
@@ -121,6 +178,7 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
   - Student services (parking, ID cards)
 
 #### 🔀 Smart Routing
+
 - Routes to: IT, HR, Registrar, Financial Aid, Facilities, Student Affairs, Campus Safety
 - Automatic escalation triggers:
   - Low confidence (< 0.70)
@@ -131,22 +189,26 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
   - Max clarification attempts exceeded
 
 #### 🎫 Ticket Management
+
 - Structured ticket IDs: `TKT-{DEPT}-{YYYYMMDD}-{SEQ}`
 - Priority levels: Low, Medium, High, Urgent
 - SLA-based response time estimates
 
 #### 📚 Knowledge Base Integration
+
 - Top 3 relevant articles per query
 - Semantic search capabilities
 - Department-specific content
 
 #### 💬 Modern Chat Interface
+
 - React 18 with TypeScript
 - Real-time typing indicators
 - One-click ticket ID copying
 - Responsive mobile design
 
 #### ♿ Accessibility (WCAG AA)
+
 - High contrast mode toggle
 - Keyboard navigation support
 - Screen reader optimized
@@ -158,18 +220,21 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
 ### 🏗️ Technical Implementation
 
 #### Backend (Python 3.11+)
+
 - FastAPI with async/await patterns
 - Pydantic v2 for data validation
 - Dependency injection container
 - Comprehensive mock services for demo mode
 
 #### Frontend (React 18)
+
 - TypeScript for type safety
 - Tailwind CSS for styling
 - Custom hooks (useChat, useHighContrast)
 - Component-based architecture
 
 #### Infrastructure Ready
+
 - Docker multi-stage builds
 - Docker Compose orchestration
 - nginx reverse proxy configuration
@@ -179,32 +244,35 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
 
 ### 📊 Implementation Progress
 
-| Phase | Description | Status |
-|-------|-------------|--------|
+| Phase   | Description                   | Status      |
+| ------- | ----------------------------- | ----------- |
 | Phase 1 | Project Setup & Configuration | ✅ Complete |
-| Phase 2 | Foundational Services | ✅ Complete |
-| Phase 3 | US1 - Standard Support Flow | ✅ Complete |
-| Phase 4 | US2 - Policy Escalation | 🔄 40% |
-| Phase 5 | US3 - Status Tracking | ⏳ Pending |
-| Phase 6 | US4 - Clarification Flow | ⏳ Pending |
-| Phase 7 | US5 - Human Request | ⏳ Pending |
-| Phase 8 | Polish & Documentation | ⏳ Pending |
+| Phase 2 | Foundational Services         | ✅ Complete |
+| Phase 3 | US1 - Standard Support Flow   | ✅ Complete |
+| Phase 4 | US2 - Policy Escalation       | 🔄 40%      |
+| Phase 5 | US3 - Status Tracking         | ⏳ Pending  |
+| Phase 6 | US4 - Clarification Flow      | ⏳ Pending  |
+| Phase 7 | US5 - Human Request           | ⏳ Pending  |
+| Phase 8 | Polish & Documentation        | ⏳ Pending  |
 
 ---
 
 ### 🧪 Testing
 
 #### Unit Tests
+
 - Agent logic coverage
 - Service layer tests
 - Model validation tests
 
 #### Integration Tests
+
 - Chat flow end-to-end
 - Escalation scenarios
 - Ticket creation flow
 
 #### E2E Tests (Playwright)
+
 - Full user journey tests
 - Accessibility compliance tests
 - Mobile responsiveness tests
@@ -214,12 +282,13 @@ This is the initial release of the **Universal Front Door Support Agent** - a th
 ### 🔧 Configuration
 
 #### Environment Variables
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `MOCK_MODE` | Enable demo services | `true` |
-| `AZURE_OPENAI_ENDPOINT` | LLM endpoint | - |
-| `COSMOS_DB_ENDPOINT` | Database endpoint | - |
-| `SERVICENOW_INSTANCE` | Ticket system | - |
+
+| Variable                | Description          | Default |
+| ----------------------- | -------------------- | ------- |
+| `MOCK_MODE`             | Enable demo services | `true`  |
+| `AZURE_OPENAI_ENDPOINT` | LLM endpoint         | -       |
+| `COSMOS_DB_ENDPOINT`    | Database endpoint    | -       |
+| `SERVICENOW_INSTANCE`   | Ticket system        | -       |
 
 ---
 
@@ -275,17 +344,20 @@ Access at: http://localhost:5173
 ### 🔮 Roadmap
 
 #### v0.2.0 (Planned)
+
 - Complete US2-US5 implementation
 - Enhanced error handling
 - Performance optimizations
 
 #### v1.0.0 (Future)
+
 - Production Azure integrations
 - Full E2E test coverage
 - Performance benchmarking
 - Security audit
 
 #### v2.0.0 (Future)
+
 - Multi-language support
 - Faculty support
 - Voice channel integration

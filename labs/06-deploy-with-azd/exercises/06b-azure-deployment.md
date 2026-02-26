@@ -75,6 +75,23 @@ This opens a browser window. Sign in with your Azure credentials.
 Logged in to Azure.
 ```
 
+If interactive login fails with `AADSTS53003`, use service principal auth:
+
+```bash
+az login --service-principal \
+  -u <AZURE_CLIENT_ID> \
+  -p <AZURE_CLIENT_SECRET> \
+  --tenant <AZURE_TENANT_ID>
+
+az account set --subscription <AZURE_SUBSCRIPTION_ID>
+
+azd auth login \
+  --client-id <AZURE_CLIENT_ID> \
+  --client-secret <AZURE_CLIENT_SECRET> \
+  --tenant-id <AZURE_TENANT_ID> \
+  --no-prompt
+```
+
 ### 2.2 Verify Azure CLI Authentication (Optional)
 
 ```bash
@@ -123,11 +140,6 @@ services:
     docker:
       path: Dockerfile
 
-  frontend:
-    project: ./frontend
-    language: js
-    host: staticwebapp
-
 infra:
   provider: bicep
   path: ./infra
@@ -155,7 +167,11 @@ azd env new dev
 
 ```bash
 # Set Azure region
-azd env set AZURE_LOCATION eastus
+azd env set AZURE_LOCATION southcentralus
+
+# Set required deployment scope
+azd env set AZURE_SUBSCRIPTION_ID <your-subscription-id>
+azd env set AZURE_RESOURCE_GROUP <your-resource-group>
 
 # View current environment
 azd env get-values
@@ -192,6 +208,12 @@ The `azd up` command provisions infrastructure AND deploys your application:
 
 ```bash
 azd up
+```
+
+For scripted runs (Codespaces/CI), prefer:
+
+```bash
+azd up --no-prompt
 ```
 
 ### 4.3 Monitor Provisioning Progress
@@ -235,6 +257,15 @@ azd provision --debug
 # - Quota limits exceeded
 ```
 
+If you see `MissingSubscriptionRegistration`, ask a subscription admin to run:
+
+```bash
+az provider register -n Microsoft.App --subscription <sub-id> --wait
+az provider register -n Microsoft.Web --subscription <sub-id> --wait
+```
+
+If Cosmos fails due regional capacity, use a dedicated Cosmos region (for example `canadacentral`) separate from the app hosting region.
+
 **Checkpoint:** `azd up` completes with "SUCCESS" message.
 
 ---
@@ -253,7 +284,6 @@ Showing deployed resources for environment: dev
 
 Service           Endpoint
 backend           https://ca-backend-xxxxx.azurecontainerapps.io
-frontend          https://frontdoor-xxxxx.azurestaticapps.net
 ```
 
 ### 5.2 Store Backend URL
@@ -296,14 +326,9 @@ curl -s -X POST "$BACKEND_URL/api/chat" \
 
 **Expected:** JSON response with agent reply and session_id.
 
-### 5.5 Access Frontend
+### 5.5 Access Frontend (Optional)
 
-If frontend was deployed:
-
-```bash
-FRONTEND_URL=$(azd env get-value AZURE_STATICWEBAPP_URL)
-echo "Open in browser: $FRONTEND_URL"
-```
+The baseline deployment path in this lab validates backend deployment first. Add frontend static hosting once your subscription supports the required provider registrations and infra targets.
 
 ### 5.6 Verify in Azure Portal
 
@@ -314,7 +339,7 @@ echo "Open in browser: $FRONTEND_URL"
    - Container App (backend)
    - Container Registry
    - Log Analytics Workspace
-   - Static Web App (if frontend)
+  - Static Web App (optional)
 
 **Checkpoint:** Health endpoint returns 200 with healthy status.
 

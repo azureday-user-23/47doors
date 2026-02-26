@@ -40,6 +40,7 @@ You've built a working chat agent—now let's give it superpowers. MCP (Model Co
 - *"How is MCP different from function calling?"* — MCP is a protocol/standard; function calling is one implementation. MCP provides discovery, schemas, and cross-platform compatibility.
 - *"Do I need to build my own MCP servers?"* — Not today—we'll use existing ones. Lab 07 (stretch) covers building custom servers.
 - *"What tools are available?"* — Filesystem, web search, databases, APIs—the ecosystem is growing rapidly.
+- *"What if Azure login is blocked by policy?"* — We have a service-principal fallback path that keeps you moving without browser-based auth.
 
 ---
 
@@ -118,6 +119,11 @@ Deployment makes it real—code on your laptop doesn't help anyone. Azure gives 
 - *"Can I deploy to AWS/GCP instead?"* — Concepts transfer; specific services differ. Today we focus on Azure.
 - *"What about CI/CD?"* — Great next step! The Bicep templates work with any CI/CD system.
 - *"How do I clean up resources?"* — We'll cover resource group deletion at the end.
+- *"What if deployment fails due provider registration or region capacity?"* — We use a decision tree: register providers, switch to non-interactive auth, and move Cosmos to an allowed region.
+
+### Coach Script for Deployment Blockers (30-second version)
+
+"If your deployment fails, that's normal in enterprise subscriptions. First, we switch to service-principal auth. Second, we verify provider registration. Third, if Cosmos capacity is constrained, we move Cosmos to an allowed region like `canadacentral` while keeping your app region unchanged. You can still complete the lab objective with a backend-first deployment path."
 
 ---
 

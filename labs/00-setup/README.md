@@ -1,9 +1,9 @@
 # 🚀 Lab 00 - Environment Setup (GitHub Codespaces)
 
-| 📋 Attribute | Value |
-|-------------|-------|
-| ⏱️ **Duration** | 30 minutes |
-| 📊 **Difficulty** | ⭐ Beginner |
+| 📋 Attribute         | Value          |
+| -------------------- | -------------- |
+| ⏱️ **Duration**      | 30 minutes     |
+| 📊 **Difficulty**    | ⭐ Beginner    |
 | 🎯 **Prerequisites** | GitHub account |
 
 ---
@@ -43,18 +43,19 @@ By the end of this lab, you will be able to:
 
 Before starting this lab, ensure you have:
 
-| ✅ Requirement | 📝 Details |
-|---------------|---------|
-| 🐙 GitHub Account | With access to the 47doors repository |
-| 🤖 GitHub Copilot | Active subscription (required for labs) |
+| ✅ Requirement       | 📝 Details                                      |
+| -------------------- | ----------------------------------------------- |
+| 🐙 GitHub Account    | With access to the 47doors repository           |
+| 🤖 GitHub Copilot    | Active subscription (required for labs)         |
 | ☁️ Azure Credentials | Provided by your instructor for labs 04, 05, 07 |
-| 🌐 Web Browser | Chrome, Edge, or Firefox (latest version) |
+| 🌐 Web Browser       | Chrome, Edge, or Firefox (latest version)       |
 
 > 💡 **Note:** All development will be done in GitHub Codespaces - no local installation required!
 
 ## 🤔 Why GitHub Codespaces?
 
 GitHub Codespaces provides:
+
 - ✅ **Pre-configured environment** - Python 3.11, Node.js 18, all dependencies ready
 - ✅ **Consistent across all participants** - No "works on my machine" issues
 - ✅ **Cloud-based** - Access from any device with a browser
@@ -73,6 +74,7 @@ GitHub Codespaces provides:
 4. ➕ Click **Create codespace on main**
 
 Your Codespaces environment will launch with:
+
 - 🐍 Python 3.11+ installed
 - 📦 Node.js 18+ installed
 - 📚 All backend and frontend dependencies pre-installed
@@ -114,6 +116,7 @@ echo $CODESPACE_NAME
 ```
 
 Your URLs will be:
+
 - 🎨 Frontend: `https://$CODESPACE_NAME-5173.app.github.dev`
 - 🔧 Backend: `https://$CODESPACE_NAME-8000.app.github.dev`
 
@@ -145,6 +148,7 @@ CORS_ORIGINS=["http://localhost:5173","http://localhost:5174","http://localhost:
 ```
 
 **Example:**
+
 ```bash
 # 📝 If $CODESPACE_NAME is "cautious-space-goggles-7rq4qppvrr63wx6q"
 CORS_ORIGINS=["http://localhost:5173","http://localhost:5174","http://localhost:3000","https://cautious-space-goggles-7rq4qppvrr63wx6q-5173.app.github.dev","https://cautious-space-goggles-7rq4qppvrr63wx6q-5174.app.github.dev"]
@@ -192,6 +196,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 > ⚠️ **Important:** The `--host 0.0.0.0` flag is required for Codespaces to make the backend accessible via the forwarded port.
 
 You should see output like:
+
 ```
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
 INFO:     Started reloader process [12345] using WatchFiles
@@ -236,10 +241,10 @@ You should see a response like:
   "status": "healthy",
   "timestamp": "2026-02-03T22:20:12.504937Z",
   "services": {
-    "llm": {"status": "up", "latency_ms": 5, "error": null},
-    "ticketing": {"status": "up", "latency_ms": 10, "error": null},
-    "knowledge_base": {"status": "up", "latency_ms": 15, "error": null},
-    "session_store": {"status": "up", "latency_ms": 2, "error": null}
+    "llm": { "status": "up", "latency_ms": 5, "error": null },
+    "ticketing": { "status": "up", "latency_ms": 10, "error": null },
+    "knowledge_base": { "status": "up", "latency_ms": 15, "error": null },
+    "session_store": { "status": "up", "latency_ms": 2, "error": null }
   }
 }
 ```
@@ -266,6 +271,7 @@ npm run dev
 > Leave it **empty** so the Vite dev server proxies `/api` requests to the backend automatically.
 
 You should see:
+
 ```
   VITE v5.0.0  ready in 500 ms
 
@@ -281,6 +287,7 @@ You should see:
 3. 🌐 Click the **globe icon** to open the frontend in a new browser tab
 
 Or construct the URL manually:
+
 ```
 https://<your-codespace-name>-5173.app.github.dev
 ```
@@ -326,6 +333,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** Browser console shows "Access blocked by CORS policy"
 
 **Solution:**
+
 1. ✅ Check that port 8000 is set to **Public** (not Private)
 2. ✅ Verify your CORS_ORIGINS in `backend/.env` includes your Codespaces URL
 3. 🔄 Restart the backend server after changing `.env`
@@ -336,6 +344,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** `uvicorn` command fails or shows errors
 
 **Solution:**
+
 ```bash
 # 📂 Make sure you're in the backend directory
 cd backend
@@ -355,6 +364,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --log-level debug
 **Problem:** Port visibility won't change to Public
 
 **Solution:**
+
 ```bash
 # 🔧 Use gh CLI to force public
 gh codespace ports visibility 8000:public -c $CODESPACE_NAME
@@ -368,6 +378,7 @@ gh codespace ports -c $CODESPACE_NAME
 **Problem:** Chat interface shows network errors, "Service temporarily unavailable", or browser console has `ERR_CONNECTION_REFUSED` to `localhost:8000`
 
 **Solution:**
+
 1. ✅ **Check `frontend/.env`** — `VITE_API_BASE_URL` must be **empty** (not `http://localhost:8000`)
    ```bash
    # Should show: VITE_API_BASE_URL=   (empty)
@@ -385,6 +396,7 @@ gh codespace ports -c $CODESPACE_NAME
 **Problem:** `curl http://localhost:5173/api/health` returns HTTP 500 with empty body, but `curl http://localhost:8000/api/health` works fine. The backend is healthy but all API calls through the frontend fail silently.
 
 **Diagnosis:**
+
 ```bash
 # Check which addresses each server is bound to
 ss -tlnp | grep -E '8000|5173'
@@ -392,12 +404,14 @@ ss -tlnp | grep -E '8000|5173'
 ```
 
 **Solution:** Edit `frontend/vite.config.ts` and change the proxy target:
+
 ```typescript
 // ❌ Wrong — localhost may resolve to IPv6 ::1
-target: 'http://localhost:8000'
+target: "http://localhost:8000";
 // ✅ Correct — explicit IPv4
-target: 'http://127.0.0.1:8000'
+target: "http://127.0.0.1:8000";
 ```
+
 Restart the Vite dev server after making this change.
 
 ### ❌ Codespace Runs Out of Resources
@@ -405,6 +419,7 @@ Restart the Vite dev server after making this change.
 **Problem:** Codespace becomes slow or unresponsive
 
 **Solution:**
+
 - 🛑 Stop the backend and frontend servers (Ctrl+C in terminals)
 - 🗑️ Close unused terminals
 - 🔄 Rebuild Codespace: **Cmd/Ctrl+Shift+P** → **Codespaces: Rebuild Container**
@@ -414,6 +429,7 @@ Restart the Vite dev server after making this change.
 **Problem:** Copilot icon shows error or suggestions don't appear
 
 **Solution:**
+
 1. 👀 Check Copilot icon in bottom-right status bar
 2. 🔐 Ensure you're signed in to GitHub (Cmd/Ctrl+Shift+P → **GitHub: Sign In**)
 3. ✅ Verify your GitHub account has active Copilot subscription
@@ -424,6 +440,7 @@ Restart the Vite dev server after making this change.
 **Problem:** `echo $CODESPACE_NAME` returns empty
 
 **Solution:**
+
 ```bash
 # 💡 The variable should be set automatically, but if not:
 # Look at your browser URL - the codespace name is in the URL
@@ -495,14 +512,14 @@ Raise your hand or ask in the hackathon chat channel. 💬
 
 ## 📊 Version Matrix
 
-| Component | Required Version | Tested Version |
-|-----------|-----------------|----------------|
-| 🐍 Python | 3.11+ | 3.11.9 |
-| 📦 Node.js | 18+ | 18.19.0 |
-| 🚀 FastAPI | 0.109+ | 0.109.2 |
-| ⚛️ React | 18+ | 18.2.0 |
-| 🎨 Vite | 5+ | 5.0.12 |
-| 🤖 GitHub Copilot | Latest | 1.x |
+| Component         | Required Version | Tested Version |
+| ----------------- | ---------------- | -------------- |
+| 🐍 Python         | 3.11+            | 3.11.9         |
+| 📦 Node.js        | 18+              | 18.19.0        |
+| 🚀 FastAPI        | 0.109+           | 0.109.2        |
+| ⚛️ React          | 18+              | 18.2.0         |
+| 🎨 Vite           | 5+               | 5.0.12         |
+| 🤖 GitHub Copilot | Latest           | 1.x            |
 
 ---
 

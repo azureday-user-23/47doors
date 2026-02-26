@@ -88,22 +88,36 @@ az login
 az account list --output table
 ```
 
+If interactive login is blocked by Conditional Access (`AADSTS53003`), use service principal auth:
+
+```bash
+az login --service-principal \
+  -u <AZURE_CLIENT_ID> \
+  -p <AZURE_CLIENT_SECRET> \
+  --tenant <AZURE_TENANT_ID>
+
+az account set --subscription <AZURE_SUBSCRIPTION_ID>
+```
+
 ✅ You should see your subscription listed with `IsDefault` set to `True`.
 
 ### 🔹 Step 2: Install Azure MCP Server
 
-The Azure MCP Server is distributed as an npm package. Install it globally:
+The Azure MCP server package currently requires **Node.js 20+**.
 
 ```bash
-# 📦 Install the Azure MCP Server
-npm install -g @azure/mcp-server
+# ✅ Ensure Node 20+ is active
+source /usr/local/share/nvm/nvm.sh
+nvm install 20
+nvm use 20
+node --version
 ```
 
-Verify the installation:
+Install and verify the MCP package via `npx`:
 
 ```bash
-# ✅ Check that the MCP server is installed
-npx @azure/mcp-server --version
+# ✅ Check that the MCP server is accessible
+npx -y @azure/mcp@latest --version
 ```
 
 You should see a version number (e.g., `1.x.x`). 🎉
@@ -123,7 +137,7 @@ Open VS Code settings to enable MCP support for GitHub Copilot.
   "github.copilot.chat.experimental.mcp.servers": {
     "azure": {
       "command": "npx",
-      "args": ["@azure/mcp-server"],
+      "args": ["-y", "@azure/mcp@latest"],
       "env": {}
     }
   }
@@ -138,12 +152,10 @@ For project-specific MCP configuration, create or update the `.vscode/mcp.json` 
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "azure": {
-      "type": "stdio",
       "command": "npx",
-      "args": ["@azure/mcp-server"],
-      "description": "Azure Resource Manager MCP Server"
+      "args": ["-y", "@azure/mcp@latest"]
     }
   }
 }
@@ -211,7 +223,7 @@ Try these additional queries to explore MCP capabilities:
 Before moving to the next lab, confirm the following:
 
 - [ ] 🔐 Azure CLI is authenticated (`az account show` returns your account)
-- [ ] 📦 Azure MCP Server is installed (`npx @azure/mcp-server --version` returns a version)
+- [ ] 📦 Azure MCP Server is installed (`npx -y @azure/mcp@latest --version` returns a version)
 - [ ] ⚙️ VS Code settings include MCP configuration
 - [ ] ✅ `@azure List my subscriptions` returns your Azure subscriptions
 - [ ] 💬 `@azure` queries respond with relevant Azure resource information
@@ -222,13 +234,25 @@ Before moving to the next lab, confirm the following:
 
 ### ❌ MCP Server Not Found
 
-**Problem:** `npx @azure/mcp-server --version` returns "command not found" or similar error
+**Problem:** `npx -y @azure/mcp@latest --version` returns an engine or command error
 
 **Solution:**
 1. ✅ Verify npm is installed: `npm --version`
-2. 🔄 Reinstall the MCP server: `npm install -g @azure/mcp-server`
-3. 🔧 Check your PATH includes npm global packages
-4. 💻 On Windows, try running in a new terminal after installation
+2. ✅ Verify Node.js version is 20+: `node --version`
+3. 🔄 Activate Node 20 with `nvm use 20`
+4. 🌐 Verify npm registry/network connectivity
+
+### ❌ AADSTS53003 During Login
+
+**Problem:** Browser login succeeds but Azure CLI access is denied with error code `53003`
+
+**Solution:**
+1. Use service principal auth (Step 1 fallback)
+2. Ensure the SP has RBAC on subscription/resource group
+3. Use non-interactive azd auth:
+  ```bash
+  azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
+  ```
 
 ### ❌ @azure Queries Return "No MCP Server Found"
 
@@ -258,7 +282,7 @@ Before moving to the next lab, confirm the following:
 1. 📋 Check VS Code Output panel for MCP-related errors
 2. 🔍 Run the MCP server manually to see error output:
    ```bash
-   npx @azure/mcp-server
+  npx -y @azure/mcp@latest
    ```
 3. 🌐 Ensure you have a stable network connection to Azure
 4. ⏱️ Try increasing timeout in VS Code settings if available
@@ -339,9 +363,9 @@ Raise your hand or ask in the hackathon chat channel. 💬
 
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
-| 📦 Node.js | 18+ | 18.19.0 |
+| 📦 Node.js | 20+ | 20.20.0 |
 | ☁️ Azure CLI | 2.50+ | 2.56.0 |
-| 🔌 Azure MCP Server | 1.0+ | 1.0.0 |
+| 🔌 Azure MCP Package | @azure/mcp latest | 2.0.0-beta.x |
 | 🤖 GitHub Copilot | Latest | 1.x |
 | 🖥️ VS Code | 1.85+ | 1.86.0 |
 
@@ -351,6 +375,6 @@ Raise your hand or ask in the hackathon chat channel. 💬
 
 [← Lab 01](../01-understanding-agents/README.md) | **Lab 02** | [Lab 03 →](../03-spec-driven-development/README.md)
 
-📅 Last Updated: 2026-02-04 | 📝 Version: 1.0.0
+📅 Last Updated: 2026-02-26 | 📝 Version: 1.1.0
 
 </div>

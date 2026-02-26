@@ -79,11 +79,6 @@ services:
     docker:
       path: Dockerfile
 
-  frontend:
-    project: ./frontend
-    language: js
-    host: staticwebapp
-
 infra:
   provider: bicep
   path: ./infra
@@ -121,11 +116,12 @@ In this lab, you will deploy your agent system to Azure:
 |----------|---------|
 | 📦 **Container Apps Environment** | Hosts your containerized backend |
 | 🗄️ **Azure Container Registry** | Stores your Docker images |
-| 🌐 **Static Web App** | Hosts your frontend |
 | 🤖 **Azure OpenAI** | LLM inference for your agent |
 | 🔍 **Azure AI Search** | Vector search for RAG |
 | 💾 **Cosmos DB** | Session and conversation storage |
 | 📊 **Log Analytics** | Monitoring and logging |
+
+> ℹ️ **Lab note:** The reference `azd` path deploys the backend service first (Container Apps). Frontend static hosting can be added as a follow-up once subscription provider registration allows it.
 
 ---
 
@@ -264,11 +260,28 @@ azd version
 #### 3b: 🔐 Authenticate with Azure
 
 ```bash
-# 🔐 Login to Azure
+# 🔐 Login to Azure (interactive)
 azd auth login
 
 # 🌐 This will open a browser for authentication
 # ✅ After login, you'll see: Logged in to Azure.
+```
+
+If interactive login is blocked by Conditional Access (`AADSTS53003`), use service principal auth:
+
+```bash
+az login --service-principal \
+  -u <AZURE_CLIENT_ID> \
+  -p <AZURE_CLIENT_SECRET> \
+  --tenant <AZURE_TENANT_ID>
+
+az account set --subscription <AZURE_SUBSCRIPTION_ID>
+
+azd auth login \
+  --client-id <AZURE_CLIENT_ID> \
+  --client-secret <AZURE_CLIENT_SECRET> \
+  --tenant-id <AZURE_TENANT_ID> \
+  --no-prompt
 ```
 
 ### 🔹 Step 4: Initialize azd Environment
@@ -281,8 +294,9 @@ azd init
 azd env new dev
 
 # ⚙️ Set environment-specific values
-azd env set AZURE_LOCATION eastus
+azd env set AZURE_LOCATION southcentralus
 azd env set AZURE_SUBSCRIPTION_ID <your-subscription-id>
+azd env set AZURE_RESOURCE_GROUP <your-resource-group>
 ```
 
 ### 🔹 Step 5: Deploy with azd up
@@ -294,6 +308,12 @@ The magic command that provisions AND deploys:
 ```bash
 # 🚀 Provision infrastructure and deploy application
 azd up
+```
+
+For scripted/CI runs, use:
+
+```bash
+azd up --no-prompt
 ```
 
 This single command:
@@ -425,6 +445,18 @@ By the end of this lab, you should have:
 - ✅ **Solution:** Verify your Azure subscription is active
 - ✅ **Solution:** Check that you have Contributor access to the subscription
 
+**Issue:** `azd up` fails with `MissingSubscriptionRegistration`
+- ✅ **Solution:** Ask a subscription admin to register required providers:
+  ```bash
+  az provider register -n Microsoft.App --subscription <sub-id> --wait
+  az provider register -n Microsoft.Web --subscription <sub-id> --wait
+  ```
+
+**Issue:** Cosmos DB creation fails due regional capacity
+- ✅ **Solution:** Use a dedicated Cosmos region parameter (for example `canadacentral`)
+- ✅ **Solution:** Keep app hosting in your primary region and Cosmos in an allowed region
+- ✅ **Solution:** For lab continuity, temporarily deploy mock mode then re-enable Cosmos
+
 **Issue:** Container fails to start in Azure
 - ✅ **Solution:** Check container logs: `az containerapp logs show`
 - ✅ **Solution:** Verify environment variables are set correctly
@@ -495,6 +527,6 @@ This completes the deployment phase of the hackathon. You now have a fully funct
 
 [← Lab 05](../05-agent-orchestration/README.md) | **Lab 06** | [Lab 07 →](../07-mcp-server/README.md)
 
-📅 Last Updated: 2026-02-04 | 📝 Version: 1.0.0
+📅 Last Updated: 2026-02-26 | 📝 Version: 1.1.0
 
 </div>

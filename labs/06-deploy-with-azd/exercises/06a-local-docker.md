@@ -103,6 +103,8 @@ cat backend/requirements.txt
 
 **Expected:** File exists with FastAPI, uvicorn, pydantic, etc.
 
+> ⚠️ Keep `backend/requirements.txt` deploy-safe. If an optional package cannot be resolved from PyPI, Docker builds in `azd up` will fail. Move non-essential tooling dependencies to a separate dev requirements file when needed.
+
 ### 2.3 Review docker-compose.yml
 
 Open `docker-compose.yml` in the project root:

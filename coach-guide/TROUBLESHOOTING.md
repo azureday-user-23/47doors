@@ -169,6 +169,32 @@ Quick reference for coaches to resolve common participant issues. Each fix shoul
   3. Verify server URL matches running server
   4. Reload VS Code window (Ctrl/Cmd + Shift + P → "Reload Window")
 
+  ### AADSTS53003 During Azure Login
+
+  - **Symptom**: Login page shows "You don't have access to this resource" with error code `53003`; `az login` and `azd auth login` fail in Codespaces
+  - **Cause**: Tenant Conditional Access blocks user-interactive Azure CLI login in the current context
+  - **Quick Fix**:
+    1. Use service principal auth instead of browser login:
+      ```bash
+      az login --service-principal -u <AZURE_CLIENT_ID> -p <AZURE_CLIENT_SECRET> --tenant <AZURE_TENANT_ID>
+      az account set --subscription <AZURE_SUBSCRIPTION_ID>
+      azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
+      ```
+    2. Ensure the SP has RBAC on subscription/resource group
+
+  ### Azure MCP Package Requires Node 20+
+
+  - **Symptom**: `npx -y @azure/mcp@latest --version` fails with engine mismatch on Node 18
+  - **Cause**: `@azure/mcp` currently requires Node.js >= 20
+  - **Quick Fix**:
+    1. Switch Node version:
+      ```bash
+      source /usr/local/share/nvm/nvm.sh
+      nvm install 20
+      nvm use 20
+      ```
+    2. Retry MCP checks and Lab 02 verification
+
 ---
 
 ## Lab 03: Spec-Driven Development
@@ -345,6 +371,27 @@ Quick reference for coaches to resolve common participant issues. Each fix shoul
   3. Ensure unique resource names (add random suffix)
   4. Delete failed resources and retry: `azd down && azd up`
 
+### Missing Subscription Provider Registration
+
+- **Symptom**: `azd up` fails with `MissingSubscriptionRegistration` for `Microsoft.App` or `Microsoft.Web`
+- **Cause**: Required resource providers are not registered for the subscription
+- **Quick Fix**:
+  1. Ask a subscription admin to run:
+     ```bash
+     az provider register -n Microsoft.App --subscription <SUB_ID> --wait
+     az provider register -n Microsoft.Web --subscription <SUB_ID> --wait
+     ```
+  2. Retry `azd up` after registration reaches `Registered`
+
+### Cosmos DB Capacity Error by Region
+
+- **Symptom**: Cosmos deployment fails with `ServiceUnavailable` / high demand in region
+- **Cause**: Subscription region access or temporary capacity constraints
+- **Quick Fix**:
+  1. Use an allowed Cosmos region (for example `canadacentral`)
+  2. Keep app hosting region unchanged if needed; set Cosmos location separately in Bicep
+  3. If blocked during labs, deploy in mock mode first, then re-enable Cosmos in an allowed region
+
 ### Health Check Fails After Deploy
 
 - **Symptom**: Container starts but health check fails; app marked unhealthy
@@ -445,13 +492,13 @@ Quick reference for coaches to resolve common participant issues. Each fix shoul
 
 ## Quick Reference: Common Error Messages
 
-| Error Message | Likely Cause | First Step |
-|--------------|--------------|------------|
-| `AADSTS700016` | Wrong Azure tenant | `az logout && az login` |
-| `Connection refused` | Service not running | Start the service/server |
-| `ModuleNotFoundError` | Package not installed or venv not active | Activate venv, pip install |
-| `401 Unauthorized` | Invalid or expired credentials | Re-authenticate |
-| `429 Too Many Requests` | Rate limiting | Add delays, check quotas |
-| `ResourceNotFoundError` | Resource doesn't exist | Verify resource name/region |
-| `ECONNREFUSED` | Port not listening | Check service is running on correct port |
-| `JSON parse error` | Malformed response | Check prompt for JSON instructions |
+| Error Message           | Likely Cause                             | First Step                               |
+| ----------------------- | ---------------------------------------- | ---------------------------------------- |
+| `AADSTS700016`          | Wrong Azure tenant                       | `az logout && az login`                  |
+| `Connection refused`    | Service not running                      | Start the service/server                 |
+| `ModuleNotFoundError`   | Package not installed or venv not active | Activate venv, pip install               |
+| `401 Unauthorized`      | Invalid or expired credentials           | Re-authenticate                          |
+| `429 Too Many Requests` | Rate limiting                            | Add delays, check quotas                 |
+| `ResourceNotFoundError` | Resource doesn't exist                   | Verify resource name/region              |
+| `ECONNREFUSED`          | Port not listening                       | Check service is running on correct port |
+| `JSON parse error`      | Malformed response                       | Check prompt for JSON instructions       |

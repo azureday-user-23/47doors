@@ -16,7 +16,8 @@ This document provides detailed cost estimates for deploying the University Fron
 4. [🗄️ Cosmos DB Pricing](#️-cosmos-db-pricing)
 5. [🔍 Azure AI Search Pricing](#-azure-ai-search-pricing)
 6. [💡 Cost Optimization Strategies](#-cost-optimization-strategies)
-7. [📈 Cost Monitoring](#-cost-monitoring)
+7. [🧭 Regional & Subscription Constraints](#-regional--subscription-constraints)
+8. [📈 Cost Monitoring](#-cost-monitoring)
 
 ---
 
@@ -32,6 +33,28 @@ This document provides detailed cost estimates for deploying the University Fron
 | 🏢 Production | 10,000+ | $1,000-2,500 | ✅ Ready |
 
 ```
+
+## 🧭 Regional & Subscription Constraints
+
+Real-world deployments can fail due to subscription policy or regional capacity, even when templates are valid.
+
+### Common blockers and impact
+
+- `AADSTS53003` for interactive login: blocks user browser auth in some enterprise environments. Use service principal auth for `az` and `azd`.
+- Missing provider registration (`Microsoft.App`, `Microsoft.Web`): blocks Container Apps or Static Web Apps provisioning.
+- Cosmos regional capacity or subscription region access restrictions: can block account creation in specific regions.
+
+### Recommended deployment posture
+
+1. Use non-interactive service principal auth for reproducible deployments in Codespaces/CI.
+2. Register required providers once per subscription (admin action).
+3. Parameterize Cosmos location separately from app location (for example app in `southcentralus`, Cosmos in `canadacentral`).
+4. For lab/demo continuity, support mock-mode deployment path when Cosmos capacity is constrained.
+
+### Cost planning implication
+
+- Cross-region Cosmos placement may slightly change latency and egress profile, but is often preferable to repeated failed deployments.
+- Keep Cosmos as serverless/provisioned minimal during labs, then scale once regional stability is confirmed.
 💰 Cost Scaling Visualization:
 
 Development   $50-100    ████░░░░░░░░░░░░░░░░░░░░░░
