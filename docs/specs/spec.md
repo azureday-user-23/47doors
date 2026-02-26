@@ -10,6 +10,25 @@
 
 Universities suffer from a "47 front doors" problem where students must navigate multiple disconnected support channels. Students are transferred 3+ times on average, must re-explain their problem at each handoff, don't know which department handles their issue, wait times exceed 20 minutes, and after-hours requests go unanswered. Current first-contact resolution rate is only 40%.
 
+## Networking & Proxy Requirements (Codespaces / Dev Containers)
+
+The frontend and backend communicate through a Vite dev server proxy. These requirements **must** be followed to avoid connectivity failures in GitHub Codespaces and similar remote environments:
+
+### Rule 1: `VITE_API_BASE_URL` must be empty in Codespaces
+
+The `frontend/.env` file must have `VITE_API_BASE_URL=` (empty). Setting it to `http://localhost:8000` causes the **browser** (running outside the container) to call `localhost:8000` directly, which is unreachable. With an empty value, API calls use relative paths (`/api/...`) and are proxied by the Vite dev server to the backend inside the container.
+
+### Rule 2: Vite proxy must target `127.0.0.1`, not `localhost`
+
+In `frontend/vite.config.ts`, the proxy target must be `http://127.0.0.1:8000` (explicit IPv4). Using `http://localhost:8000` can fail because:
+- Vite (Node.js) may resolve `localhost` to IPv6 `::1`
+- Uvicorn binds to IPv4 `0.0.0.0` by default
+- The IPv4/IPv6 mismatch causes silent 500 errors with empty response bodies
+
+### Rule 3: Uvicorn must bind to `0.0.0.0`
+
+The backend must start with `--host 0.0.0.0` so it accepts connections from the Vite proxy and Codespaces port forwarding. This is already configured in the startup command.
+
 ## Vision
 
 Create a single, intelligent entry point that receives any student support request, detects intent, routes to the correct department, creates tickets in appropriate systems, retrieves relevant knowledge, and escalates complex or policy-related issues to humans—eliminating the "47 front doors" problem and increasing first-contact resolution from 40% to 65%.

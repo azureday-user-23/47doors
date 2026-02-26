@@ -54,6 +54,26 @@ Quick reference for coaches to resolve common participant issues. Each fix shoul
   3. Ensure no trailing spaces or quotes around values
   4. Restart the application/terminal to reload environment
 
+### Frontend Returns 502 or "Service temporarily unavailable" in Codespaces
+
+- **Symptom**: Chat returns "Service temporarily unavailable"; browser console shows `ERR_CONNECTION_REFUSED` to `localhost:8000`; HTTP 502 on the forwarded port 5173 URL
+- **Cause**: `VITE_API_BASE_URL` in `frontend/.env` is set to `http://localhost:8000`. In Codespaces, the browser runs outside the container and cannot reach `localhost:8000` directly.
+- **Quick Fix**:
+  1. Edit `frontend/.env` and clear the value: `VITE_API_BASE_URL=` (leave empty)
+  2. Restart the Vite dev server: kill the terminal running `npm run dev` and relaunch it
+  3. Hard-refresh the browser (Ctrl+Shift+R / Cmd+Shift+R)
+  4. With `VITE_API_BASE_URL` empty, API calls use relative paths (`/api/...`) and are proxied by Vite to the backend
+
+### Vite Proxy Returns 500 with Empty Body (IPv4/IPv6 Mismatch)
+
+- **Symptom**: `curl http://localhost:5173/api/health` returns HTTP 500 with empty body, but `curl http://localhost:8000/api/health` works fine; backend is healthy but frontend API calls fail silently
+- **Cause**: Vite listens on IPv6 (`::1:5173`) and its proxy resolves `localhost` to IPv6, but uvicorn binds to IPv4 (`0.0.0.0:8000`). The proxy cannot connect.
+- **Diagnosis**: Run `ss -tlnp | grep -E '8000|5173'` — if Vite shows `[::1]:5173` and uvicorn shows `0.0.0.0:8000`, this is the issue.
+- **Quick Fix**:
+  1. In `frontend/vite.config.ts`, change the proxy target from `http://localhost:8000` to `http://127.0.0.1:8000`
+  2. Restart the Vite dev server
+  3. Verify: `curl -s http://localhost:5173/api/health` should now return `{"status":"healthy",...}`
+
 ### Virtual Environment Not Activated
 
 - **Symptom**: `ModuleNotFoundError` for installed packages; wrong Python interpreter used

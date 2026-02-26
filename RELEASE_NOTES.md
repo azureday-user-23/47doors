@@ -1,5 +1,45 @@
 # 📋 Release Notes
 
+## Version 0.1.2 - Codespaces Proxy & Networking Fixes 🌐
+
+**Release Date**: 2026-02-26
+**Branch**: `main`
+**Status**: Stable
+
+---
+
+### 🔥 Critical Fixes
+
+#### Frontend API Proxy — IPv4/IPv6 Mismatch
+- **Fixed**: Vite proxy target changed from `http://localhost:8000` to `http://127.0.0.1:8000` in `vite.config.ts`
+- **Root cause**: In Codespaces (Debian), Vite binds to IPv6 (`::1`) and resolves `localhost` to IPv6 in its proxy. Uvicorn binds to IPv4 (`0.0.0.0`). The proxy silently failed with HTTP 500 and an empty response body.
+- **Diagnosis**: `ss -tlnp | grep -E '8000|5173'` showed the address family mismatch
+- **Impact**: All API calls through the Vite proxy now succeed in Codespaces and local development
+
+#### Frontend .env — Removed hardcoded localhost backend URL
+- **Fixed**: `VITE_API_BASE_URL` in `frontend/.env` cleared (was `http://localhost:8000`)
+- **Root cause**: In Codespaces, the browser runs outside the container. Setting `VITE_API_BASE_URL=http://localhost:8000` caused the browser to call `localhost:8000` directly, bypassing the Vite proxy entirely. This resulted in `ERR_CONNECTION_REFUSED` and "Service temporarily unavailable" in the chat UI.
+- **Impact**: API calls now use relative paths (`/api/...`) and are correctly proxied by the Vite dev server
+
+---
+
+### 🔍 How to Diagnose
+
+If the frontend shows "Service temporarily unavailable" or 502 errors:
+1. Check `frontend/.env` — `VITE_API_BASE_URL` must be **empty** in Codespaces
+2. Check browser console — `ERR_CONNECTION_REFUSED` to `localhost:8000` means the env var is wrong
+3. Run `ss -tlnp | grep -E '8000|5173'` — if address families differ (IPv4 vs IPv6), update `vite.config.ts` proxy target to `http://127.0.0.1:8000`
+4. After changes, restart Vite and hard-refresh the browser (Ctrl+Shift+R)
+
+---
+
+### 📁 Files Changed
+
+- `frontend/.env` — Cleared `VITE_API_BASE_URL` (was `http://localhost:8000`)
+- `frontend/vite.config.ts` — Proxy target changed to `http://127.0.0.1:8000`
+
+---
+
 ## Version 0.1.1 - Critical Safety Fixes 🚨
 
 **Release Date**: 2026-02-03

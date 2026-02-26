@@ -126,8 +126,11 @@ cd frontend
 npm install
 cp .env.example .env
 
-# 📝 Update frontend/.env with your backend Codespaces URL:
-# VITE_API_BASE_URL=https://<your-codespace-name>-8000.app.github.dev
+# ⚠️ CRITICAL: Do NOT set VITE_API_BASE_URL in Codespaces!
+# Leave it empty so the Vite dev server proxy handles API routing.
+# Setting it to http://localhost:8000 will cause ERR_CONNECTION_REFUSED
+# because the browser cannot reach localhost inside the container.
+# VITE_API_BASE_URL=    <-- must be empty or unset
 
 npm run dev
 ```
@@ -151,6 +154,22 @@ npm run dev
    Note: The backend config uses `validation_alias` to map `CORS_ORIGINS` from .env to the `allowed_origins` setting.
 
 4. 🔄 **Restart the backend** after updating CORS settings to clear the settings cache.
+
+5. ⚠️ **Frontend `.env` — Do NOT set `VITE_API_BASE_URL` to `http://localhost:8000`!**
+   In Codespaces, the browser runs outside the container and cannot reach `localhost:8000`.
+   Leave `VITE_API_BASE_URL` **empty** so that API calls use relative paths (`/api/...`)
+   and are proxied by the Vite dev server to the backend.
+   ```bash
+   # ✅ Correct (Codespaces)
+   VITE_API_BASE_URL=
+   # ❌ Wrong (causes ERR_CONNECTION_REFUSED / 502 errors)
+   # VITE_API_BASE_URL=http://localhost:8000
+   ```
+
+6. 🌐 **IPv4/IPv6 proxy mismatch** — The Vite proxy target in `vite.config.ts` must use
+   `http://127.0.0.1:8000` (not `http://localhost:8000`). In some environments, `localhost`
+   resolves to IPv6 (`::1`) while uvicorn binds to IPv4 (`0.0.0.0`), causing 500 errors
+   from the proxy with an empty response body.
 
 | 🌐 Service | 🔗 URL |
 |------------|--------|
