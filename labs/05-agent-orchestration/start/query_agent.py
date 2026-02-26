@@ -5,23 +5,28 @@ This agent is responsible for analyzing incoming user queries,
 classifying intent, and extracting relevant entities.
 """
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, Optional
 
 
-class Intent(Enum):
+class Intent(str, Enum):
     """Enumeration of possible query intents."""
-    QUESTION = "question"
-    COMPLAINT = "complaint"
-    REQUEST = "request"
-    FEEDBACK = "feedback"
+
+    KNOWLEDGE_QUERY = "knowledge_query"
+    PASSWORD_RESET = "password_reset"
+    TICKET_STATUS = "ticket_status"
+    GENERAL_CHAT = "general_chat"
+    ESCALATION = "escalation"
+    COURSE_INFO = "course_info"
     UNKNOWN = "unknown"
 
 
 @dataclass
 class Entity:
     """Represents an extracted entity from the query."""
+
     name: str
     value: str
     entity_type: str
@@ -31,11 +36,18 @@ class Entity:
 @dataclass
 class QueryResult:
     """Structured result from query analysis."""
+
     original_query: str
     intent: Intent
     entities: list[Entity]
     confidence: float
-    metadata: dict[str, Any]
+    requires_clarification: bool = False
+    clarification_question: Optional[str] = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def get_entities_dict(self) -> dict[str, Any]:
+        """Return entities as a dictionary for easy access."""
+        return {entity.name: entity.value for entity in self.entities}
 
 
 class QueryAgent:
@@ -50,6 +62,78 @@ class QueryAgent:
         model: The model deployment name to use.
     """
 
+    SYSTEM_PROMPT = """You are a query understanding agent for a student support system.
+Your job is to analyze user messages and extract structured information.
+
+## Intent Categories
+
+Classify the user's message into exactly ONE of these intents:
+
+1. **knowledge_query**: Questions about policies, procedures, how-to guides, FAQs
+   - Example: "How do I reset my password?"
+   - Example: "What is the refund policy?"
+
+2. **password_reset**: Specifically about password or account access issues
+   - Example: "I forgot my password"
+   - Example: "I can't log into my account"
+
+3. **ticket_status**: Checking on existing support tickets
+   - Example: "What's the status of my ticket?"
+   - Example: "Can you check TKT-12345?"
+
+4. **general_chat**: Casual conversation, greetings, thanks, small talk
+   - Example: "Hello!"
+   - Example: "Thanks for your help"
+
+5. **escalation**: User wants human support, is frustrated, or has complex needs
+   - Example: "I need to speak to a human"
+   - Example: "This is urgent!"
+
+6. **course_info**: Questions about courses, schedules, registration
+   - Example: "When does CS101 start?"
+   - Example: "How do I register for classes?"
+
+7. **unknown**: Cannot determine intent from the message
+   - Use when the message is unclear or off-topic
+   - Set confidence below 0.5 for unknown
+
+## Entity Extraction
+
+Extract these entities when present:
+- **ticket_id**: Support ticket IDs (format: TKT-XXXXX or similar)
+- **user_name**: If user identifies themselves by name
+- **date**: Dates mentioned (format: YYYY-MM-DD if possible)
+- **topic**: Main subject of the query
+- **urgency**: low, medium, or high based on language
+
+## Output Format
+
+Respond with ONLY valid JSON in this exact format:
+{
+    "intent": "<one of: knowledge_query, password_reset, ticket_status, general_chat, escalation, course_info, unknown>",
+    "confidence": <0.0 to 1.0>,
+    "entities": {
+        "entity_name": "entity_value",
+        ...
+    },
+    "entity_confidences": {
+        "entity_name": <0.0 to 1.0>,
+        ...
+    },
+    "requires_clarification": <true or false>,
+    "clarification_question": "<question to ask if clarification needed, null otherwise>",
+    "urgency": "<low, medium, or high>"
+}
+
+## Guidelines
+
+- Be conservative with confidence scores
+- If multiple intents could apply, choose the most specific one
+- Set requires_clarification=true if the message is ambiguous
+- Always provide a clarification_question when requires_clarification is true
+- Detect urgency from language: "ASAP", "urgent", "immediately" = high
+"""
+
     def __init__(self, client: Any, model: str = "gpt-4o") -> None:
         """
         Initialize the QueryAgent.
@@ -61,7 +145,9 @@ class QueryAgent:
         self.client = client
         self.model = model
 
-    async def analyze(self, query: str) -> QueryResult:
+    async def analyze(
+        self, query: str, conversation_context: str | None = None
+    ) -> QueryResult:
         """
         Analyze a user query to classify intent and extract entities.
 
@@ -72,6 +158,7 @@ class QueryAgent:
 
         Args:
             query: The raw user query string to analyze.
+            conversation_context: Optional context from previous turns.
 
         Returns:
             QueryResult containing intent, entities, and confidence score.
@@ -82,83 +169,54 @@ class QueryAgent:
         if not query or not query.strip():
             raise ValueError("Query cannot be empty")
 
-        # TODO 1: Create a system prompt (SYSTEM_PROMPT constant or inline string)
-        #
-        # The system prompt should instruct the LLM to:
-        # - Classify the query into ONE of the Intent enum values:
-        #   QUESTION, COMPLAINT, REQUEST, FEEDBACK, UNKNOWN
-        # - Extract relevant entities such as:
-        #   - ticket_id: Support ticket IDs (e.g., "TKT-12345")
-        #   - user_name: If user identifies themselves
-        #   - topic: Main subject of the query
-        #   - urgency: low, medium, or high based on language
-        # - Provide a confidence score (0.0 to 1.0) for the classification
-        # - Determine if clarification is needed before proceeding
-        #
-        # Request JSON output in this exact format:
-        # {
-        #     "intent": "<intent value>",
-        #     "confidence": <0.0 to 1.0>,
-        #     "entities": { "entity_name": "entity_value", ... },
-        #     "entity_confidences": { "entity_name": <0.0 to 1.0>, ... },
-        #     "requires_clarification": <true or false>,
-        #     "clarification_question": "<question if needed, null otherwise>"
-        # }
-        #
-        # Hint: See the solution for a comprehensive system prompt example
+        # Build user prompt
+        user_prompt = self._build_classification_prompt(query)
 
-        # TODO 2: Build user prompt with optional conversation context
-        #
-        # Use the _build_classification_prompt() helper method to construct
-        # the user message. If conversation_context is provided, include it
-        # to help with follow-up questions like "tell me more about that".
-        #
-        # user_prompt = self._build_classification_prompt(query)
+        # Call Azure OpenAI chat completions API
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.1,
+            response_format={"type": "json_object"},
+            max_tokens=500,
+        )
 
-        # TODO 3: Call Azure OpenAI chat completions API
-        #
-        # response = self.client.chat.completions.create(
-        #     model=self.model,
-        #     messages=[
-        #         {"role": "system", "content": system_prompt},
-        #         {"role": "user", "content": user_prompt}
-        #     ],
-        #     temperature=0.1,  # Low temperature for consistent classification
-        #     response_format={"type": "json_object"},  # Request JSON output
-        #     max_tokens=500,
-        # )
+        # Parse the JSON response
+        result_json = json.loads(response.choices[0].message.content)
 
-        # TODO 4: Parse the JSON response and handle potential errors
-        #
-        # result_json = json.loads(response.choices[0].message.content)
-        #
-        # Use _parse_entities() helper to convert the entities dict into
-        # Entity objects. Handle missing fields with sensible defaults.
-        # Map the intent string to the Intent enum (default to UNKNOWN if invalid).
+        # Map intent string to Intent enum
+        intent_str = result_json.get("intent", "unknown")
+        try:
+            intent = Intent(intent_str)
+        except ValueError:
+            intent = Intent.UNKNOWN
 
-        # TODO 5: Return a QueryResult with all extracted information
-        #
-        # return QueryResult(
-        #     original_query=query,
-        #     intent=intent,  # Intent enum value
-        #     entities=entities,  # List of Entity objects
-        #     confidence=confidence,  # Float from LLM response
-        #     metadata={"urgency": result_json.get("urgency", "low")}
-        # )
+        # Parse entities
+        entities = self._parse_entities(
+            result_json.get("entities", {}), result_json.get("entity_confidences", {})
+        )
 
-        # Placeholder return - replace with actual implementation
+        # Extract confidence
+        confidence = float(result_json.get("confidence", 0.0))
+
+        # Return QueryResult
         return QueryResult(
             original_query=query,
-            intent=Intent.UNKNOWN,
-            entities=[],
-            confidence=0.0,
-            metadata={}
+            intent=intent,
+            entities=entities,
+            confidence=confidence,
+            requires_clarification=result_json.get("requires_clarification", False),
+            clarification_question=result_json.get("clarification_question"),
+            metadata={
+                "urgency": result_json.get("urgency", "low"),
+            },
         )
 
     def _build_classification_prompt(
-        self,
-        query: str,
-        conversation_context: str | None = None
+        self, query: str, conversation_context: str | None = None
     ) -> str:
         """
         Build the prompt for intent classification.
@@ -171,32 +229,17 @@ class QueryAgent:
         Returns:
             Formatted prompt string for the LLM.
         """
-        # TODO: Create a detailed user prompt that includes:
-        #
-        # 1. Conversation context (if available):
-        #    - Include previous conversation summary to help with follow-ups
-        #    - Format as: "## Conversation Context\n{context}\n"
-        #
-        # 2. The current user message:
-        #    - Clearly mark it: "## Current User Message\n{query}\n"
-        #
-        # 3. Analysis instruction:
-        #    - "Analyze this message and respond with JSON."
-        #
-        # Example implementation:
-        # parts = []
-        # if conversation_context:
-        #     parts.append(f"## Conversation Context\n{conversation_context}\n")
-        # parts.append(f"## Current User Message\n{query}\n")
-        # parts.append("Analyze this message and respond with JSON.")
-        # return "\n".join(parts)
-
-        raise NotImplementedError("Implement classification prompt building")
+        parts = []
+        if conversation_context:
+            parts.append(f"## Conversation Context\n{conversation_context}\n")
+        parts.append(f"## Current User Message\n{query}\n")
+        parts.append("Analyze this message and respond with JSON.")
+        return "\n".join(parts)
 
     def _parse_entities(
         self,
         entities_dict: dict[str, str],
-        confidences_dict: dict[str, float] | None = None
+        confidences_dict: dict[str, float] | None = None,
     ) -> list[Entity]:
         """
         Parse entity data from LLM response into Entity objects.
@@ -210,35 +253,29 @@ class QueryAgent:
         Returns:
             List of Entity objects extracted from the response.
         """
-        # TODO: Convert entity dictionaries into Entity objects
-        #
-        # 1. Define a type mapping for common entity names:
-        #    type_mapping = {
-        #        "ticket_id": "identifier",
-        #        "user_name": "name",
-        #        "date": "date",
-        #        "topic": "topic",
-        #        "urgency": "attribute",
-        #    }
-        #
-        # 2. Iterate through entities_dict and create Entity objects:
-        #    entities = []
-        #    for name, value in entities_dict.items():
-        #        if value is None:
-        #            continue  # Skip null values
-        #
-        #        confidence = confidences_dict.get(name, 0.8) if confidences_dict else 0.8
-        #        entity_type = type_mapping.get(name, "unknown")
-        #
-        #        entities.append(Entity(
-        #            name=name,
-        #            value=str(value),
-        #            entity_type=entity_type,
-        #            confidence=float(confidence),
-        #        ))
-        #
-        # 3. Optionally filter out low-confidence entities (< 0.5)
-        #
-        # 4. Return the list of Entity objects
+        type_mapping = {
+            "ticket_id": "identifier",
+            "user_name": "name",
+            "date": "date",
+            "topic": "topic",
+            "urgency": "attribute",
+        }
 
-        raise NotImplementedError("Implement entity parsing")
+        entities = []
+        for name, value in entities_dict.items():
+            if value is None:
+                continue
+
+            confidence = confidences_dict.get(name, 0.8) if confidences_dict else 0.8
+            entity_type = type_mapping.get(name, "unknown")
+
+            entities.append(
+                Entity(
+                    name=name,
+                    value=str(value),
+                    entity_type=entity_type,
+                    confidence=float(confidence),
+                )
+            )
+
+        return entities

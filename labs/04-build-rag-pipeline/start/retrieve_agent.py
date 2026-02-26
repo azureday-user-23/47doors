@@ -50,14 +50,10 @@ class RetrieveAgent:
             llm_client: An AsyncAzureOpenAI client for generating responses.
             model_deployment: The name of the model deployment to use.
         """
-        # TODO 1: Store the search_tool, llm_client, and model_deployment as instance attributes
-        # Purpose: These will be used in the retrieve() method to perform search and generation
-        #
-        # Implementation:
-        #   self.search_tool = search_tool
-        #   self.llm_client = llm_client
-        #   self.model_deployment = model_deployment
-        pass
+        # Store dependencies for use in retrieve() method
+        self.search_tool = search_tool
+        self.llm_client = llm_client
+        self.model_deployment = model_deployment
 
     async def _get_embedding(self, text: str) -> list[float]:
         """
@@ -69,29 +65,12 @@ class RetrieveAgent:
         Returns:
             A list of floats representing the embedding vector.
         """
-        # TODO 2: Use the LLM client to generate an embedding for the text
-        # Embeddings are dense vector representations that capture semantic meaning.
-        # Similar concepts will have similar vectors (measured by cosine similarity).
-        #
-        # Implementation:
-        #   response = await self.llm_client.embeddings.create(
-        #       model="text-embedding-ada-002",  # or your embedding deployment name
-        #       input=text
-        #   )
-        #
-        # Note: For async clients, use 'await'. For sync clients, omit 'await'.
-        # The model name should match your Azure OpenAI embedding deployment name.
-        #
-        # Azure SDK Reference:
-        # https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/embeddings
-
-        # TODO 3: Extract and return the embedding vector from the response
-        # The API returns a list of embeddings; we only sent one text, so take the first.
-        # The embedding is a list of floats (typically 1536 dimensions for ada-002).
-        #
-        # Implementation:
-        #   return response.data[0].embedding
-        return []
+        # Generate embedding using Azure OpenAI embeddings API
+        response = await self.llm_client.embeddings.create(
+            model="text-embedding-ada-002", input=text
+        )
+        # Return the embedding vector (1536 dimensions for ada-002)
+        return response.data[0].embedding
 
     def _build_context(self, search_results: list[dict[str, Any]]) -> str:
         """
@@ -103,35 +82,16 @@ class RetrieveAgent:
         Returns:
             A formatted string containing the retrieved context with source references.
         """
-        # TODO 4: Build a context string from the search results
-        # Each result should be numbered so the LLM can reference them in citations.
-        # Include metadata (like source document) to help the model understand context.
-        #
-        # Format each result as:
-        # [Source {index}] {title}
-        # {content}
-        #
-        # Example output:
-        # [Source 1] Introduction to RAG
-        # RAG combines retrieval with generation...
-        #
-        # [Source 2] Vector Search Basics
-        # Vector search uses embeddings to find similar...
-        #
-        # Implementation:
-        #   if not search_results:
-        #       return "No relevant context found."
-        #
-        #   context_parts = []
-        #   for i, result in enumerate(search_results, start=1):
-        #       title = result.get("title", "Unknown")
-        #       content = result.get("content", "")
-        #       context_parts.append(f"[Source {i}] {title}\n{content}")
-        #
-        #   return "\n\n".join(context_parts)
+        if not search_results:
+            return "No relevant context found."
 
-        # TODO 5: Return the formatted context string
-        return ""
+        context_parts = []
+        for i, result in enumerate(search_results, start=1):
+            title = result.get("title", "Unknown")
+            content = result.get("content", "")
+            context_parts.append(f"[Source {i}] {title}\n{content}")
+
+        return "\n\n".join(context_parts)
 
     def _build_prompt(self, query: str, context: str) -> str:
         """
@@ -144,34 +104,14 @@ class RetrieveAgent:
         Returns:
             A formatted prompt string for the LLM.
         """
-        # TODO 6: Create a prompt that instructs the LLM to:
-        # 1. Answer the question based ONLY on the provided context
-        # 2. Include citations using [Source N] format
-        # 3. Say "I don't know" if the context doesn't contain the answer
-        #
-        # The structure is important:
-        # - Context comes first so the model "sees" it before the question
-        # - Clear separation between context and question
-        # - Explicit instruction to use citations
-        #
-        # Implementation (using f-string with triple quotes):
-        #   return f"""Use the following context to answer the question. Include citations
-        #   using [Source N] format. If the context doesn't contain enough
-        #   information to answer, say "I don't know based on the provided context."
-        #
-        #   Context:
-        #   {context}
-        #
-        #   Question: {query}
-        #
-        #   Answer:"""
-        #
-        # Prompt Engineering Tips:
-        # - Be explicit about using ONLY the provided context (prevents hallucination)
-        # - Require citations for traceability
-        # - Provide a fallback for when context is insufficient
+        return f"""Use the following context to answer the question. Include citations using [Source N] format. If the context doesn't contain enough information to answer, say "I don't know based on the provided context."
 
-        return ""
+Context:
+{context}
+
+Question: {query}
+
+Answer:"""
 
     async def retrieve(
         self,
@@ -197,74 +137,39 @@ class RetrieveAgent:
             - sources: List of source documents used
             - query: The original query
         """
-        # =======================================================================
-        # RAG PIPELINE - Complete these steps in order
-        # =======================================================================
+        # Step 1: Get the embedding for the query
+        query_vector = await self._get_embedding(query)
 
-        # TODO 7: Step 1 - Get the embedding for the query
-        # Convert the user's question into a vector for semantic search.
-        #
-        # Implementation:
-        #   query_vector = await self._get_embedding(query)
+        # Step 2: Search for relevant documents using hybrid search
+        search_results = await self.search_tool.search(
+            query=query, query_vector=query_vector, top_k=top_k
+        )
 
-        # TODO 8: Step 2 - Search for relevant documents using hybrid search
-        # Use both the text query (for keyword search) and the vector (for semantic search).
-        #
-        # Implementation:
-        #   search_results = await self.search_tool.search(
-        #       query=query,
-        #       query_vector=query_vector,
-        #       top_k=top_k
-        #   )
+        # Step 3: Build context from search results
+        context = self._build_context(search_results)
 
-        # TODO 9: Step 3 - Build context from search results
-        # Format the search results into a string the LLM can use.
-        #
-        # Implementation:
-        #   context = self._build_context(search_results)
+        # Step 4: Build the prompt with context and query
+        prompt = self._build_prompt(query, context)
 
-        # TODO 10: Step 4 - Build the prompt with context and query
-        # Combine the context and user question into a prompt.
-        #
-        # Implementation:
-        #   prompt = self._build_prompt(query, context)
+        # Step 5: Generate response using the LLM
+        response = await self.llm_client.chat.completions.create(
+            model=self.model_deployment,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are a helpful assistant that answers questions based on provided context.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.7,
+        )
 
-        # TODO 11: Step 5 - Generate response using the LLM
-        # Send the prompt to Azure OpenAI and get a completion.
-        # The system message defines the agent's behavior; the user message contains the prompt.
-        # Temperature controls creativity (lower = more focused, higher = more creative).
-        # For factual Q&A, 0.3-0.7 is typically a good range.
-        #
-        # Implementation:
-        #   response = await self.llm_client.chat.completions.create(
-        #       model=self.model_deployment,
-        #       messages=[
-        #           {"role": "system", "content": "You are a helpful assistant that answers questions based on provided context."},
-        #           {"role": "user", "content": prompt}
-        #       ],
-        #       temperature=0.7
-        #   )
-        #
-        # Azure SDK Reference:
-        # https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/chatgpt
+        # Step 6: Extract the answer from the LLM response
+        answer = response.choices[0].message.content
 
-        # TODO 12: Step 6 - Extract the answer from the LLM response
-        # The response contains a list of choices; we typically use the first one.
-        #
-        # Implementation:
-        #   answer = response.choices[0].message.content
-
-        # TODO 13: Step 7 - Return the result dictionary with answer, sources, and query
-        # Include all relevant information for the caller to use.
-        #
-        # Implementation:
-        #   return {
-        #       "answer": answer,
-        #       "sources": search_results,
-        #       "query": query,
-        #   }
+        # Step 7: Return the result dictionary
         return {
-            "answer": "",
-            "sources": [],
+            "answer": answer,
+            "sources": search_results,
             "query": query,
         }

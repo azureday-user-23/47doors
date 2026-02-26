@@ -7,10 +7,12 @@ import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+from azure.core.credentials import AzureKeyCredential
+from azure.search.documents import SearchClient
+
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "00-setup"))
-
-from dotenv import load_dotenv
 
 # Load environment variables from Lab 00 setup
 env_path = Path(__file__).parent.parent / "00-setup" / ".env"
@@ -18,9 +20,6 @@ if env_path.exists():
     load_dotenv(env_path)
 else:
     load_dotenv()  # Try current directory
-
-from azure.core.credentials import AzureKeyCredential
-from azure.search.documents import SearchClient
 
 
 def verify_index():
@@ -51,7 +50,7 @@ def verify_index():
         client = SearchClient(
             endpoint=endpoint,
             index_name=index_name,
-            credential=AzureKeyCredential(api_key)
+            credential=AzureKeyCredential(api_key),
         )
 
         # Test 1: Count documents
@@ -93,11 +92,9 @@ def verify_index():
         # Test 4: Category filter
         print("Test 4: Category Filter")
         print("-" * 40)
-        results = list(client.search(
-            search_text="*",
-            filter="department eq 'it_support'",
-            top=3
-        ))
+        results = list(
+            client.search(search_text="*", filter="department eq 'it_support'", top=3)
+        )
 
         if results:
             print("✅ Filtering by department working!")

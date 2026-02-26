@@ -6,9 +6,10 @@ Tests the three-agent pipeline: QueryAgent → RouterAgent → ActionAgent
 import asyncio
 import sys
 import os
+import pytest
 
-# Add solution directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'solution'))
+# Add start directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "start"))
 
 from openai import AzureOpenAI
 
@@ -31,7 +32,7 @@ async def test_query_agent():
     client = AzureOpenAI(
         azure_endpoint=OPENAI_ENDPOINT,
         api_key=OPENAI_KEY,
-        api_version="2024-02-15-preview"
+        api_version="2024-02-15-preview",
     )
 
     agent = QueryAgent(client, "gpt-4o")
@@ -45,7 +46,12 @@ async def test_query_agent():
 
     for message, expected_intent in test_cases:
         result = await agent.analyze(message)
-        status = "✅" if expected_intent in result.intent.value.lower() or result.intent.value.lower() in expected_intent else "⚠️"
+        status = (
+            "✅"
+            if expected_intent in result.intent.value.lower()
+            or result.intent.value.lower() in expected_intent
+            else "⚠️"
+        )
         print(f"{status} '{message[:40]}...'")
         print(f"   Intent: {result.intent.value} (expected: {expected_intent})")
         print(f"   Confidence: {result.confidence:.2f}")
@@ -64,7 +70,7 @@ async def test_router_agent():
     client = AzureOpenAI(
         azure_endpoint=OPENAI_ENDPOINT,
         api_key=OPENAI_KEY,
-        api_version="2024-02-15-preview"
+        api_version="2024-02-15-preview",
     )
 
     router = RouterAgent(client, "gpt-4o")
@@ -107,7 +113,7 @@ async def test_full_pipeline():
     client = AzureOpenAI(
         azure_endpoint=OPENAI_ENDPOINT,
         api_key=OPENAI_KEY,
-        api_version="2024-02-15-preview"
+        api_version="2024-02-15-preview",
     )
 
     pipeline = AgentPipeline(
@@ -134,9 +140,13 @@ async def test_full_pipeline():
         print(f"Agent: {result.content[:200]}...")
         print(f"Confidence: {result.confidence:.2f}")
         if result.sources:
-            print(f"Sources: {[s.get('title', s.get('id', 'unknown'))[:30] for s in result.sources[:2]]}")
+            print(
+                f"Sources: {[s.get('title', s.get('id', 'unknown'))[:30] for s in result.sources[:2]]}"
+            )
 
-    print(f"\n✅ Session maintained across {len(conversation)} turns (ID: {session_id[:8]}...)")
+    print(
+        f"\n✅ Session maintained across {len(conversation)} turns (ID: {session_id[:8]}...)"
+    )
 
 
 async def main():
@@ -162,6 +172,7 @@ async def main():
     except Exception as e:
         print(f"\n❌ Test failed: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

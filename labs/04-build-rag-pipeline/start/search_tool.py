@@ -44,26 +44,15 @@ class SearchTool:
             index_name: The name of the search index to query.
             credential: Azure credential for authentication.
         """
-        # TODO 1: Store the endpoint, index_name, and credential as instance attributes
-        # Purpose: These will be needed to create the search client and for debugging
-        # Implementation:
-        #   self.endpoint = endpoint
-        #   self.index_name = index_name
-        #   self.credential = credential
+        # Store configuration for debugging and client creation
+        self.endpoint = endpoint
+        self.index_name = index_name
+        self.credential = credential
 
-        # TODO 2: Create a SearchClient instance using the provided parameters
-        # The SearchClient handles connection pooling and retries automatically.
-        #
-        # Implementation:
-        #   self.client = SearchClient(
-        #       endpoint=endpoint,
-        #       index_name=index_name,
-        #       credential=credential
-        #   )
-        #
-        # Azure SDK Reference:
-        # https://learn.microsoft.com/en-us/python/api/azure-search-documents/azure.search.documents.searchclient
-        pass
+        # Create SearchClient - handles connection pooling and retries automatically
+        self.client = SearchClient(
+            endpoint=endpoint, index_name=index_name, credential=credential
+        )
 
     async def search(
         self,
@@ -83,58 +72,30 @@ class SearchTool:
             A list of search results, each containing document content
             and metadata (id, title, chunk, score).
         """
-        # TODO 3: Create a VectorizedQuery for vector search
-        # The VectorizedQuery wraps your embedding vector and specifies which index
-        # field to search against. The 'fields' parameter must match the vector
-        # field name defined in your Azure AI Search index schema.
-        #
-        # Implementation:
-        #   vector_query = VectorizedQuery(
-        #       vector=query_vector,           # The embedding from your query
-        #       k_nearest_neighbors=top_k,     # How many nearest neighbors to find
-        #       fields="content_vector"        # Must match vector field in index schema
-        #   )
-        #
-        # Azure SDK Reference:
-        # https://learn.microsoft.com/en-us/python/api/azure-search-documents/azure.search.documents.models.vectorizedquery
+        # Create VectorizedQuery for semantic search
+        vector_query = VectorizedQuery(
+            vector=query_vector, k_nearest_neighbors=top_k, fields="content_vector"
+        )
 
-        # TODO 4: Perform hybrid search using the SearchClient
-        # Hybrid search combines BOTH keyword (BM25) and vector (semantic) search.
-        # When you provide both search_text AND vector_queries, Azure AI Search
-        # uses Reciprocal Rank Fusion (RRF) to combine the results.
-        #
-        # Implementation:
-        #   results = self.client.search(
-        #       search_text=query,             # Enables keyword/BM25 search
-        #       vector_queries=[vector_query], # Enables vector/semantic search
-        #       top=top_k,                     # Maximum results to return
-        #       select=["id", "title", "chunk", "content"]  # Fields to retrieve
-        #   )
-        #
-        # The 'select' parameter specifies which fields to include in results.
-        # Only request fields you need to minimize response size.
-        #
-        # Azure SDK Reference:
-        # https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview
+        # Perform hybrid search (keyword + vector combined via RRF)
+        results = self.client.search(
+            search_text=query,
+            vector_queries=[vector_query],
+            top=top_k,
+            select=["id", "title", "chunk", "content"],
+        )
 
-        # TODO 5: Process search results into a list of dictionaries
-        # Iterate over the search results and extract the fields you need.
-        # The results object is an iterator of dict-like SearchResult objects.
-        #
-        # Implementation:
-        #   search_results = []
-        #   for result in results:
-        #       search_results.append({
-        #           "id": result.get("id"),
-        #           "title": result.get("title"),
-        #           "chunk": result.get("chunk"),
-        #           "content": result.get("content"),
-        #           "score": result.get("@search.score", 0.0)  # Note the @ prefix!
-        #       })
-        #
-        # Important: The relevance score is stored in "@search.score" (with @ prefix)
-        # because it's a computed field, not a stored document field.
+        # Process results into list of dictionaries
+        search_results = []
+        for result in results:
+            search_results.append(
+                {
+                    "id": result.get("id"),
+                    "title": result.get("title"),
+                    "chunk": result.get("chunk"),
+                    "content": result.get("content"),
+                    "score": result.get("@search.score", 0.0),
+                }
+            )
 
-        # TODO 6: Return the list of processed results
-        # Return the search_results list you built in the previous step
-        return []
+        return search_results
