@@ -251,9 +251,19 @@ In a **new terminal** (keep the backend running):
 ```bash
 cd frontend
 
+# ⚠️ CRITICAL: Verify VITE_API_BASE_URL is EMPTY in frontend/.env
+# It MUST be empty so API calls use relative paths through the Vite proxy.
+# Setting it to http://localhost:8000 will break the app in Codespaces!
+grep VITE_API_BASE_URL .env
+# Expected output: VITE_API_BASE_URL=    (empty value)
+
 # 🚀 Start the development server
 npm run dev
 ```
+
+> ⚠️ **Common Pitfall:** If `VITE_API_BASE_URL` is set to `http://localhost:8000`, the browser
+> will try to call `localhost:8000` directly — which is unreachable from outside the container.
+> Leave it **empty** so the Vite dev server proxies `/api` requests to the backend automatically.
 
 You should see:
 ```
@@ -353,16 +363,42 @@ gh codespace ports visibility 8000:public -c $CODESPACE_NAME
 gh codespace ports -c $CODESPACE_NAME
 ```
 
-### ❌ Frontend Shows "Failed to Fetch"
+### ❌ Frontend Shows "Failed to Fetch" or "Service temporarily unavailable"
 
-**Problem:** Chat interface shows network errors
+**Problem:** Chat interface shows network errors, "Service temporarily unavailable", or browser console has `ERR_CONNECTION_REFUSED` to `localhost:8000`
 
 **Solution:**
-1. ✅ Verify backend is running (check terminal)
-2. 🧪 Test health endpoint with curl
-3. ⚙️ Check CORS_ORIGINS in backend/.env
-4. 🌐 Ensure port 8000 is Public
-5. 🔍 Open browser DevTools (F12) → Network tab to see actual error
+1. ✅ **Check `frontend/.env`** — `VITE_API_BASE_URL` must be **empty** (not `http://localhost:8000`)
+   ```bash
+   # Should show: VITE_API_BASE_URL=   (empty)
+   grep VITE_API_BASE_URL frontend/.env
+   ```
+2. ✅ Verify backend is running (check terminal)
+3. 🧪 Test health endpoint: `curl http://localhost:8000/api/health`
+4. ⚙️ Check CORS_ORIGINS in backend/.env
+5. 🌐 Ensure port 8000 is Public
+6. 🔍 Open browser DevTools (F12) → Network tab to see actual error
+7. 🔄 After any `.env` change, restart the Vite dev server and hard-refresh browser (Ctrl+Shift+R)
+
+### ❌ Vite Proxy Returns 500 / Empty Response (IPv4/IPv6 Mismatch)
+
+**Problem:** `curl http://localhost:5173/api/health` returns HTTP 500 with empty body, but `curl http://localhost:8000/api/health` works fine. The backend is healthy but all API calls through the frontend fail silently.
+
+**Diagnosis:**
+```bash
+# Check which addresses each server is bound to
+ss -tlnp | grep -E '8000|5173'
+# If Vite shows [::1]:5173 (IPv6) and uvicorn shows 0.0.0.0:8000 (IPv4), this is the issue
+```
+
+**Solution:** Edit `frontend/vite.config.ts` and change the proxy target:
+```typescript
+// ❌ Wrong — localhost may resolve to IPv6 ::1
+target: 'http://localhost:8000'
+// ✅ Correct — explicit IPv4
+target: 'http://127.0.0.1:8000'
+```
+Restart the Vite dev server after making this change.
 
 ### ❌ Codespace Runs Out of Resources
 
