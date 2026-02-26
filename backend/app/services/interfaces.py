@@ -28,6 +28,7 @@ class LLMServiceInterface(ABC):
         self,
         message: str,
         conversation_history: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
     ) -> QueryResult:
         """
         Analyze a user message to detect intent and extract entities.
@@ -35,6 +36,7 @@ class LLMServiceInterface(ABC):
         Args:
             message: The user's support query.
             conversation_history: Previous turns for context (if multi-turn).
+            system_prompt: Custom system prompt (uses default if None).
 
         Returns:
             QueryResult with intent, entities, confidence, and metadata.
@@ -46,6 +48,7 @@ class LLMServiceInterface(ABC):
         self,
         message: str,
         possible_intents: list[str],
+        system_prompt: Optional[str] = None,
     ) -> str:
         """
         Generate a clarification question when intent is ambiguous.
@@ -53,6 +56,7 @@ class LLMServiceInterface(ABC):
         Args:
             message: The ambiguous user message.
             possible_intents: List of possible intent classifications.
+            system_prompt: Custom system prompt (uses default if None).
 
         Returns:
             A user-friendly clarification question.
@@ -70,6 +74,7 @@ class LLMServiceInterface(ABC):
         original_message: Optional[str] = None,
         knowledge_articles: Optional[list[KnowledgeArticle]] = None,
         kb_article_contents: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
     ) -> str:
         """
         Generate a user-friendly response message with self-service info.
@@ -83,6 +88,7 @@ class LLMServiceInterface(ABC):
             original_message: The user's original query (for context).
             knowledge_articles: List of matched KB articles (metadata).
             kb_article_contents: Full content of matched KB articles for self-service responses.
+            system_prompt: Custom system prompt (uses default if None).
 
         Returns:
             A friendly message to display to the user, including self-service

@@ -192,8 +192,9 @@ class MockLLMService(LLMServiceInterface):
         self,
         message: str,
         conversation_history: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
     ) -> QueryResult:
-        """Classify intent using pattern matching."""
+        """Classify intent using pattern matching (system_prompt ignored in mock)."""
         # Detect PII
         pii_detected, pii_types = self._detect_pii(message)
 
@@ -233,8 +234,9 @@ class MockLLMService(LLMServiceInterface):
         self,
         message: str,
         possible_intents: list[str],
+        system_prompt: Optional[str] = None,
     ) -> str:
-        """Generate a clarification question."""
+        """Generate a clarification question (system_prompt ignored in mock)."""
         # Map intents to human-readable options
         intent_descriptions = {
             "password_reset": "password reset for a university system",
@@ -276,8 +278,9 @@ class MockLLMService(LLMServiceInterface):
         original_message: Optional[str] = None,
         knowledge_articles: Optional[list] = None,
         kb_article_contents: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
     ) -> str:
-        """Generate a user-friendly response message with self-service info."""
+        """Generate a user-friendly response message with self-service info (system_prompt ignored in mock)."""
         dept_names = {
             Department.IT: "IT Support",
             Department.HR: "Human Resources",
