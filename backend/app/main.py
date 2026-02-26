@@ -64,7 +64,7 @@ def create_app() -> FastAPI:
         origins = ["*"]
     else:
         origins = settings.allowed_origins
-    
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
@@ -76,6 +76,18 @@ def create_app() -> FastAPI:
     # Include API routes
     app.include_router(router, prefix=settings.api_prefix)
 
+    # Root route for welcome message
+    @app.get("/")
+    async def root():
+        """Root endpoint with API information."""
+        return {
+            "name": settings.app_name,
+            "version": settings.app_version,
+            "docs": f"{settings.api_prefix}/docs",
+            "health": f"{settings.api_prefix}/health",
+            "message": "Welcome to 47 Doors University Support Agent API",
+        }
+
     return app
 
 
@@ -85,4 +97,5 @@ app = create_app()
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
