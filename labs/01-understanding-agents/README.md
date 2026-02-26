@@ -300,8 +300,8 @@ In the next lab, you will configure Azure OpenAI and Azure AI Search services to
 
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
-| 🐍 Python | 3.11+ | 3.11.9 |
-| 🤖 Azure OpenAI | GPT-4o | 2024-02-15-preview |
+| 🐍 Python | 3.11+ | 3.12.10 |
+| 🤖 Azure OpenAI | GPT-4o | 2025-01-01-preview |
 | 🔧 Pydantic | 2.5+ | 2.6.1 |
 | 📝 Prompt Engineering | N/A | Best practices |
 

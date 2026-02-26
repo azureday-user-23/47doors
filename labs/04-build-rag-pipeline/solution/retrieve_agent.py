@@ -100,7 +100,7 @@ Context chunks are numbered [1], [2], [3], etc. Reference them in your answer.""
         self.openai_client = AzureOpenAI(
             azure_endpoint=self.openai_endpoint,
             api_key=self.openai_key,
-            api_version="2024-02-01",
+            api_version="2025-01-01-preview",
         )
 
         # Store system prompt - this defines the agent's behavior

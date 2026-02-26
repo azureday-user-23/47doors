@@ -29,7 +29,7 @@ import logging
 import os
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from openai import AzureOpenAI
@@ -100,10 +100,10 @@ class Session:
         last_activity: Timestamp of last interaction
     """
     session_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     turns: list[ConversationTurn] = field(default_factory=list)
     context: dict = field(default_factory=dict)
-    last_activity: datetime = field(default_factory=datetime.utcnow)
+    last_activity: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     def add_turn(
         self,
@@ -130,7 +130,7 @@ class Session:
         """
         turn = ConversationTurn(
             turn_id=str(uuid.uuid4()),
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
             user_message=user_message,
             agent_response=agent_response,
             intent=intent,
@@ -235,7 +235,7 @@ class SessionManager:
         # Return existing session if found
         if session_id and session_id in self._sessions:
             session = self._sessions[session_id]
-            session.last_activity = datetime.utcnow()
+            session.last_activity = datetime.now(timezone.utc)
             return session
 
         # Create new session
@@ -284,7 +284,7 @@ class SessionManager:
         """
         from datetime import timedelta
 
-        cutoff = datetime.utcnow() - timedelta(minutes=max_age_minutes)
+        cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
         old_sessions = [
             sid for sid, session in self._sessions.items()
             if session.last_activity < cutoff
@@ -365,7 +365,7 @@ class AgentPipeline:
             self.openai_client = AzureOpenAI(
                 azure_endpoint=endpoint,
                 api_key=key,
-                api_version="2024-02-01",
+                api_version="2025-01-01-preview",
             )
 
         self.model_deployment = model_deployment

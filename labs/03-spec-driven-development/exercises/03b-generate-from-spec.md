@@ -17,7 +17,7 @@ In this exercise, you will use GitHub Copilot to generate code from the specific
 
 - Completed Exercise 03a (your-spec.md and your-constitution.md exist)
 - GitHub Copilot extension active in VS Code
-- Copilot Chat panel accessible (Ctrl+Shift+I or Cmd+Shift+I)
+- Copilot Chat panel accessible (Ctrl+Alt+I (Windows/Linux) or Cmd+Shift+I (macOS), or click the Copilot Chat icon in the sidebar)
 
 ## Instructions
 
@@ -62,14 +62,14 @@ Use Copilot Chat to generate code from your specification.
 
 #### Step 1: Open Copilot Chat
 
-Open the Copilot Chat panel (Ctrl+Shift+I or Cmd+Shift+I)
+Open the Copilot Chat panel (Ctrl+Alt+I (Windows/Linux) or Cmd+Shift+I (macOS), or click the Copilot Chat icon in the sidebar)
 
 #### Step 2: Reference Your Spec
 
-Use the `@workspace` command to reference your specification:
+Use the `Agent Mode` command to reference your specification:
 
 ```
-@workspace Based on the specification in your-spec.md, generate a Python class
+Agent Mode Based on the specification in your-spec.md, generate a Python class
 for the Escalation Detection Agent. Include:
 1. The core detection method that analyzes text for escalation signals
 2. Classification into the categories defined in my spec
@@ -112,7 +112,7 @@ Generated code rarely matches specifications perfectly on the first try. Use ite
 Review your spec's functional requirements. For any missing ones, prompt Copilot:
 
 ```
-@workspace The current escalation_detector.py is missing FR-003 from my spec
+Agent Mode The current escalation_detector.py is missing FR-003 from my spec
 (categorize escalations by urgency level). Add a method that assigns urgency
 levels: Critical, High, Medium, Low based on the criteria in my specification.
 ```
@@ -122,7 +122,7 @@ levels: Critical, High, Medium, Low based on the criteria in my specification.
 Check if the generated code respects your constitution's prohibited actions:
 
 ```
-@workspace Review escalation_detector.py against the prohibited actions in
+Agent Mode Review escalation_detector.py against the prohibited actions in
 your-constitution.md. Add safeguards to ensure the agent cannot:
 1. [First prohibited action from your constitution]
 2. [Second prohibited action from your constitution]
@@ -134,7 +134,7 @@ Add validation or guards to prevent these actions.
 Ensure the code handles the error conditions from your spec:
 
 ```
-@workspace Add error handling to escalation_detector.py for the error
+Agent Mode Add error handling to escalation_detector.py for the error
 conditions defined in my specification. Each error should return the
 user-facing message I specified.
 ```
@@ -194,7 +194,7 @@ Count your criteria compliance:
 If your compliance rate is below 80%, perform additional iterations:
 
 ```
-@workspace I need to improve spec compliance for escalation_detector.py.
+Agent Mode I need to improve spec compliance for escalation_detector.py.
 The following requirements are not yet met:
 1. [Unmet requirement]
 2. [Unmet requirement]
@@ -228,7 +228,7 @@ If your spec is extensive:
 ### Copilot Ignores My Spec
 
 - Ensure spec file is open in an editor tab
-- Use `@workspace` to explicitly reference files
+- Use `Agent Mode` to explicitly reference files
 - Quote specific sections from your spec in the prompt
 
 ### Generated Code Doesn't Match My Output Format

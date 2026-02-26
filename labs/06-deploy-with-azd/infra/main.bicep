@@ -33,7 +33,7 @@ var tags = {
 // ============================================================================
 // Azure OpenAI
 // ============================================================================
-resource openAi 'Microsoft.CognitiveServices/accounts@2023-10-01-preview' = {
+resource openAi 'Microsoft.CognitiveServices/accounts@2024-10-01-preview' = {
   name: '${prefix}-openai'
   location: location
   tags: tags
@@ -47,7 +47,7 @@ resource openAi 'Microsoft.CognitiveServices/accounts@2023-10-01-preview' = {
   }
 }
 
-resource openAiDeployment 'Microsoft.CognitiveServices/accounts/deployments@2023-10-01-preview' = {
+resource openAiDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01-preview' = {
   parent: openAi
   name: openAiModel
   properties: {
@@ -66,7 +66,7 @@ resource openAiDeployment 'Microsoft.CognitiveServices/accounts/deployments@2023
 // ============================================================================
 // Azure Cosmos DB
 // ============================================================================
-resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2023-11-15' = {
+resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = {
   name: '${prefix}-cosmos'
   location: location
   tags: tags
@@ -88,7 +88,7 @@ resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2023-11-15' = {
   }
 }
 
-resource cosmosDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2023-11-15' = {
+resource cosmosDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2024-11-15' = {
   parent: cosmosAccount
   name: 'frontdoor'
   properties: {
@@ -98,7 +98,7 @@ resource cosmosDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2023
   }
 }
 
-resource sessionsContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-11-15' = {
+resource sessionsContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2024-11-15' = {
   parent: cosmosDatabase
   name: 'sessions'
   properties: {
@@ -115,7 +115,7 @@ resource sessionsContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/c
   }
 }
 
-resource auditContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-11-15' = {
+resource auditContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2024-11-15' = {
   parent: cosmosDatabase
   name: 'audit_logs'
   properties: {
@@ -134,7 +134,7 @@ resource auditContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/cont
 // ============================================================================
 // Azure AI Search
 // ============================================================================
-resource searchService 'Microsoft.Search/searchServices@2023-11-01' = {
+resource searchService 'Microsoft.Search/searchServices@2024-11-01' = {
   name: '${prefix}-search'
   location: location
   tags: tags
@@ -163,7 +163,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
   }
 }
 
-resource containerAppEnv 'Microsoft.App/managedEnvironments@2023-08-01-preview' = {
+resource containerAppEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: '${prefix}-env'
   location: location
   tags: tags

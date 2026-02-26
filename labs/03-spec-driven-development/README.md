@@ -142,7 +142,7 @@ By the end of this lab, you will have created:
 ### ❌ Copilot generates code that doesn't match my spec
 
 - 📄 Ensure your spec is in an open editor tab (Copilot uses open files as context)
-- 💬 Use `@workspace` in Copilot Chat to reference your spec explicitly
+- 💬 Use Agent Mode in Copilot Chat, which automatically includes workspace context for your spec
 - ✂️ Break down large specs into smaller, focused sections
 - 📝 Add inline comments referencing specific spec sections
 
@@ -194,7 +194,7 @@ Start with **[Exercise 03a: Write a Spec](exercises/03a-write-spec.md)** 📝
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
 | 🤖 GitHub Copilot | Latest | 1.x |
-| 🖥️ VS Code | 1.85+ | 1.86.0 |
+| 🖥️ VS Code | 1.96+ | 1.99+ |
 | 📝 Markdown | CommonMark | 0.30 |
 
 ---

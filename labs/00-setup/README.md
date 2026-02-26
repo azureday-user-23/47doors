@@ -514,7 +514,7 @@ Raise your hand or ask in the hackathon chat channel. 💬
 
 | Component         | Required Version | Tested Version |
 | ----------------- | ---------------- | -------------- |
-| 🐍 Python         | 3.11+            | 3.11.9         |
+| 🐍 Python         | 3.11+            | 3.12.10         |
 | 📦 Node.js        | 18+              | 18.19.0        |
 | 🚀 FastAPI        | 0.109+           | 0.109.2        |
 | ⚛️ React          | 18+              | 18.2.0         |

@@ -235,10 +235,10 @@ def load_kb_articles(data_dir: str) -> list[dict]:
 Use Azure OpenAI to create vector embeddings:
 
 ```python
-async def generate_embedding(text: str, client: AzureOpenAI) -> list[float]:
+async def generate_embedding(text: str, client: AsyncAzureOpenAI) -> list[float]:
     """Generate embedding vector for text using Azure OpenAI."""
     response = await client.embeddings.create(
-        model="text-embedding-ada-002",  # or your deployed model
+        model="text-embedding-3-small",  # or your deployed model
         input=text
     )
     return response.data[0].embedding
@@ -267,7 +267,7 @@ async def index_documents(articles: list[dict], search_client: SearchClient):
         })
 
     # Upload in batches
-    result = await search_client.upload_documents(documents)
+    result = search_client.upload_documents(documents)  # Note: use azure.search.documents.aio for async
     print(f"Indexed {len(result)} documents")
 ```
 
@@ -341,6 +341,8 @@ async def hybrid_search(
     results = search_client.search(
         search_text=query,  # Keyword search
         vector_queries=[vector_query],  # Vector search
+        query_type="semantic",  # Enable semantic ranking
+        semantic_configuration_name="my-semantic-config",
         filter=filter_expr,
         select=["id", "title", "content", "category", "lastUpdated"],
         top=top_k
@@ -534,7 +536,7 @@ By the end of this lab, you should have:
 ### ⚠️ Common Issues
 
 **Issue:** Index creation fails with field configuration error
-- ✅ **Solution:** Verify vector dimensions match your embedding model (1536 for text-embedding-ada-002)
+- ✅ **Solution:** Verify vector dimensions match your embedding model (1536 for text-embedding-3-small)
 - ✅ **Solution:** Ensure all required fields have correct types
 - ✅ **Solution:** Check that vector search profile is properly configured
 
@@ -600,11 +602,11 @@ In the next lab, you will learn how to orchestrate multiple agents including you
 
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
-| 🐍 Python | 3.11+ | 3.11.9 |
-| 🧠 Azure OpenAI | GPT-4o | 2024-02-15-preview |
-| 🔢 text-embedding-ada-002 | v2 | 1536 dimensions |
-| 🔍 Azure AI Search | 2024-05-01-preview | Standard tier |
-| 🔧 azure-search-documents | 11.4+ | 11.4.0 |
+| 🐍 Python | 3.11+ | 3.12.10 |
+| 🧠 Azure OpenAI | GPT-4o | 2025-01-01-preview |
+| 🔢 text-embedding-3-small | v2 | 1536 dimensions |
+| 🔍 Azure AI Search | 2024-11-01-preview | Standard tier |
+| 🔧 azure-search-documents | 11.6+ | 11.6.0 |
 
 ---
 
@@ -612,6 +614,6 @@ In the next lab, you will learn how to orchestrate multiple agents including you
 
 [← Lab 03](../03-spec-driven-development/README.md) | **Lab 04** | [Lab 05 →](../05-agent-orchestration/README.md)
 
-📅 Last Updated: 2026-02-04 | 📝 Version: 1.0.0
+📅 Last Updated: 2026-02-26 | 📝 Version: 1.1.0
 
 </div>

@@ -95,7 +95,7 @@ You have successfully completed this lab when:
 | Issue | Resolution |
 |-------|------------|
 | Spec too broad | Focus on a single, specific feature |
-| Copilot ignores spec | Ensure spec file is open and use @workspace |
+| Copilot ignores spec | Ensure spec file is open and use Agent Mode |
 | Generated code incomplete | Break spec into smaller generation requests |
 | Constitution too restrictive | Balance principles with practical functionality |
 

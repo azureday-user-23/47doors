@@ -451,7 +451,7 @@ class TestRunner:
         return TestResult(
             name="MCP Python package installed",
             passed=False,
-            message="Install with: pip install mcp anthropic-mcp",
+            message="Install with: pip install 'mcp>=1.6.0'",
             points=0.0,
             max_points=0.5
         )

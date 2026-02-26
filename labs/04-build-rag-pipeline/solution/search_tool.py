@@ -82,7 +82,7 @@ class SearchTool:
         self.openai_endpoint = openai_endpoint or os.environ["AZURE_OPENAI_ENDPOINT"]
         self.openai_key = openai_key or os.environ["AZURE_OPENAI_KEY"]
         self.embedding_deployment = embedding_deployment or os.environ.get(
-            "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-ada-002"
+            "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-small"
         )
 
         # Initialize the Azure AI Search client
@@ -98,7 +98,7 @@ class SearchTool:
         self.openai_client = AzureOpenAI(
             azure_endpoint=self.openai_endpoint,
             api_key=self.openai_key,
-            api_version="2024-02-01",  # Use a recent stable API version
+            api_version="2025-01-01-preview",  # Use a recent stable API version
         )
 
     def _get_embedding(self, text: str) -> list[float]:
@@ -113,7 +113,7 @@ class SearchTool:
 
         Returns:
             A list of floats representing the embedding vector
-            (typically 1536 dimensions for text-embedding-ada-002)
+            (typically 1536 dimensions for text-embedding-3-small)
         """
         response = self.openai_client.embeddings.create(
             input=text,

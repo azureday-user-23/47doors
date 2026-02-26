@@ -25,7 +25,7 @@ A successfully completed Lab 04 means you have a functional RAG system that can 
 
 **Acceptance Criteria:**
 - [ ] Azure AI Search index exists with all required fields (id, title, content, contentVector, category, tags, lastUpdated)
-- [ ] Vector field is configured with correct dimensions (1536 for text-embedding-ada-002)
+- [ ] Vector field is configured with correct dimensions (1536 for text-embedding-3-small)
 - [ ] All KB articles are indexed with their embeddings
 - [ ] Hybrid search returns top-k relevant documents for test queries
 - [ ] Search results include relevance scores
@@ -359,7 +359,7 @@ az search service show --name <service> --query "sku.name"
 cat index_schema.json | jq '.fields[] | select(.type == "Collection(Edm.Single)")'
 
 # Check dimensions match embedding model
-# text-embedding-ada-002 = 1536 dimensions
+# text-embedding-3-small = 1536 dimensions
 # text-embedding-3-small = 1536 dimensions
 # text-embedding-3-large = 3072 dimensions
 ```

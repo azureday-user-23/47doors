@@ -19,7 +19,7 @@ Checkpoints:
 □ Step 3: Configure VS Code Settings
 □ Step 4: Add MCP Configuration
 □ Step 5: Restart VS Code
-□ Step 6: Test @azure Queries
+□ Step 6: Test Azure Queries in Agent Mode
 ```
 
 ---
@@ -29,7 +29,7 @@ Checkpoints:
 By the end of this lab, you will be able to:
 
 1. ⚙️ **Configure Azure MCP Server for Copilot** - Set up the Model Context Protocol server to enable natural language interactions with Azure resources
-2. 💬 **Test natural language Azure queries** - Use @azure queries in VS Code to interact with your Azure environment through Copilot
+2. 💬 **Test natural language Azure queries** - Use natural language Azure queries in Copilot Agent Mode to interact with your Azure environment through Copilot
 
 ---
 
@@ -50,7 +50,7 @@ Without MCP, asking Copilot "What resources are in my resource group?" would req
 3. 📋 Parse the JSON output
 4. 📝 Copy relevant information back to your conversation
 
-With Azure MCP Server configured, you can simply type `@azure What resources are in my resource group?` and get a natural language response directly in VS Code. 🎉
+With Azure MCP Server configured, you can simply ask "What resources are in my resource group?" in Copilot Agent Mode and get a natural language response directly in VS Code. 🎉
 
 ### 🏗️ MCP Architecture
 
@@ -162,7 +162,7 @@ For project-specific MCP configuration, create or update the `.vscode/mcp.json` 
 }
 ```
 
-This configuration tells Copilot to use the Azure MCP Server when you prefix queries with `@azure`.
+This configuration tells Copilot to use the Azure MCP Server when you make Azure tools available in Copilot Agent Mode.
 
 ### 🔹 Step 5: Restart VS Code
 
@@ -173,14 +173,14 @@ After making configuration changes:
 3. ⌨️ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`)
 4. 🔧 Run "Developer: Reload Window" if the MCP server doesn't initialize
 
-### 🔹 Step 6: Test @azure Queries
+### 🔹 Step 6: Test Azure Queries in Agent Mode
 
 Open GitHub Copilot Chat in VS Code and test the following queries:
 
 #### 🧪 Basic Connectivity Test
 
 ```
-@azure List my subscriptions
+List my subscriptions
 ```
 
 **Expected Response:** A list of Azure subscriptions associated with your account. ✅
@@ -188,7 +188,7 @@ Open GitHub Copilot Chat in VS Code and test the following queries:
 #### 📁 Resource Group Query
 
 ```
-@azure What resource groups exist in my subscription?
+What resource groups exist in my subscription?
 ```
 
 **Expected Response:** A list of resource groups with their names and locations. ✅
@@ -196,7 +196,7 @@ Open GitHub Copilot Chat in VS Code and test the following queries:
 #### 📦 Resource Inventory
 
 ```
-@azure List all resources in the [your-resource-group] resource group
+List all resources in the [your-resource-group] resource group
 ```
 
 **Expected Response:** A detailed list of Azure resources including their types, names, and locations. ✅
@@ -206,15 +206,15 @@ Open GitHub Copilot Chat in VS Code and test the following queries:
 Try these additional queries to explore MCP capabilities:
 
 ```
-@azure What App Services do I have deployed?
+What App Services do I have deployed?
 ```
 
 ```
-@azure Show me the configuration for my OpenAI resource
+Show me the configuration for my OpenAI resource
 ```
 
 ```
-@azure What is the pricing tier of my Azure AI Search service?
+What is the pricing tier of my Azure AI Search service?
 ```
 
 ---
@@ -226,8 +226,8 @@ Before moving to the next lab, confirm the following:
 - [ ] 🔐 Azure CLI is authenticated (`az account show` returns your account)
 - [ ] 📦 Azure MCP Server is installed (`npx -y @azure/mcp@latest --version` returns a version)
 - [ ] ⚙️ VS Code settings include MCP configuration
-- [ ] ✅ `@azure List my subscriptions` returns your Azure subscriptions
-- [ ] 💬 `@azure` queries respond with relevant Azure resource information
+- [ ] ✅ Asking "List my Azure subscriptions" in Agent Mode returns results
+- [ ] 💬 Natural language Azure queries in Agent Mode return relevant resource information
 
 ---
 
@@ -258,9 +258,9 @@ Before moving to the next lab, confirm the following:
 azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
 ```
 
-### ❌ @azure Queries Return "No MCP Server Found"
+### ❌ Azure Queries Don't Work in Agent Mode
 
-**Problem:** Copilot doesn't recognize the @azure prefix
+**Problem:** Copilot doesn't invoke Azure MCP tools
 
 **Solution:**
 
@@ -271,7 +271,7 @@ azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRE
 
 ### ❌ Authentication Errors
 
-**Problem:** @azure queries return "Authentication failed" or "Access denied"
+**Problem:** Azure queries return "Authentication failed" or "Access denied"
 
 **Solution:**
 
@@ -307,7 +307,7 @@ azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRE
 
 ### ❌ Queries Return Empty or Incorrect Results
 
-**Problem:** @azure queries work but return unexpected data
+**Problem:** Azure queries work but return unexpected data
 
 **Solution:**
 
@@ -335,7 +335,7 @@ With Azure MCP configured, you can now:
 
 | 🔧 Traditional Workflow    | 🚀 MCP-Enhanced Workflow   |
 | -------------------------- | -------------------------- |
-| 🌐 Open Azure Portal       | 💬 Ask `@azure` in VS Code |
+| 🌐 Open Azure Portal       | 💬 Ask in Copilot Agent Mode |
 | 🖱️ Navigate through menus  | 🗣️ Natural language query  |
 | 📋 Copy/paste resource IDs | 📝 Get inline responses    |
 | 🔄 Switch between tools    | 🖥️ Stay in your IDE        |
@@ -346,7 +346,7 @@ With Azure MCP configured, you can now:
 When building your AI agents in later labs, you can use MCP to:
 
 ```
-@azure What is the endpoint URL for my Azure OpenAI resource?
+What is the endpoint URL for my Azure OpenAI resource?
 ```
 
 Then immediately use that information in your code without leaving VS Code. 🎉
@@ -355,7 +355,7 @@ Then immediately use that information in your code without leaving VS Code. 🎉
 
 ## ➡️ Next Steps
 
-Once the MCP server responds to @azure queries, proceed to:
+Once the MCP server successfully invokes Azure MCP tools in Agent Mode, proceed to:
 
 **[Lab 03 - Spec-Driven Development](../03-spec-driven-development/README.md)** 📝
 
@@ -374,10 +374,10 @@ Raise your hand or ask in the hackathon chat channel. 💬
 | Component            | Required Version  | Tested Version |
 | -------------------- | ----------------- | -------------- |
 | 📦 Node.js           | 20+               | 20.20.0        |
-| ☁️ Azure CLI         | 2.50+             | 2.56.0         |
-| 🔌 Azure MCP Package | @azure/mcp latest | 2.0.0-beta.x   |
+| ☁️ Azure CLI         | 2.60+             | 2.77.0         |
+| 🔌 Azure MCP Package | @azure/mcp latest | latest   |
 | 🤖 GitHub Copilot    | Latest            | 1.x            |
-| 🖥️ VS Code           | 1.85+             | 1.86.0         |
+| 🖥️ VS Code           | 1.85+             | 1.99+         |
 
 ---
 

@@ -93,7 +93,7 @@ class BaseActionAgent(ABC):
                 self.client = AzureOpenAI(
                     azure_endpoint=endpoint,
                     api_key=key,
-                    api_version="2024-02-01",
+                    api_version="2025-01-01-preview",
                 )
             else:
                 raise ValueError(

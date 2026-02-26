@@ -193,7 +193,7 @@ class ConversationTurn:
 class Session:
     """Maintains conversation state across turns."""
     session_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=datetime.now)
     turns: list[ConversationTurn] = field(default_factory=list)
     context: dict = field(default_factory=dict)  # Arbitrary context storage
 
@@ -207,7 +207,7 @@ class Session:
         """📝 Record a conversation turn."""
         turn = ConversationTurn(
             turn_id=str(uuid.uuid4()),
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(tz=None),
             user_message=user_message,
             agent_response=agent_response,
             intent=intent,
@@ -219,13 +219,11 @@ class Session:
     def get_history(self, max_turns: int = 5) -> list[dict]:
         """📚 Get recent conversation history for context."""
         recent = self.turns[-max_turns:] if len(self.turns) > max_turns else self.turns
-        return [
-            {"role": "user", "content": t.user_message}
-            for t in recent
-        ] + [
-            {"role": "assistant", "content": t.agent_response}
-            for t in recent
-        ]
+        history = []
+        for t in recent:
+            history.append({"role": "user", "content": t.user_message})
+            history.append({"role": "assistant", "content": t.agent_response})
+        return history
 
     def get_context_summary(self) -> str:
         """📋 Generate a summary of conversation context."""
@@ -279,7 +277,7 @@ class SessionManager:
 The QueryAgent transforms raw user input into structured data. Open `start/query_agent.py`:
 
 ```python
-from openai import AzureOpenAI
+from openai import AsyncAzureOpenAI
 from models import StructuredQuery, Intent
 from session import Session
 import json
@@ -295,7 +293,7 @@ class QueryAgent:
     - 📚 Enrich with conversation context
     """
 
-    def __init__(self, openai_client: AzureOpenAI, model_deployment: str):
+    def __init__(self, openai_client: AsyncAzureOpenAI, model_deployment: str):
         self.client = openai_client
         self.model = model_deployment
 
@@ -379,7 +377,7 @@ Analyze this message and respond with JSON."""
 The RouterAgent decides which ActionAgent should handle the query. Open `start/router_agent.py`:
 
 ```python
-from openai import AzureOpenAI
+from openai import AsyncAzureOpenAI
 from models import StructuredQuery, RoutingDecision, Intent
 
 class RouterAgent:
@@ -402,7 +400,7 @@ class RouterAgent:
         Intent.UNKNOWN: ("clarification_agent", "general_agent"),
     }
 
-    def __init__(self, openai_client: AzureOpenAI, model_deployment: str):
+    def __init__(self, openai_client: AsyncAzureOpenAI, model_deployment: str):
         self.client = openai_client
         self.model = model_deployment
 
@@ -640,9 +638,9 @@ In the next lab, you will containerize your agent system and deploy it to Azure 
 
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
-| 🐍 Python | 3.11+ | 3.11.9 |
-| 🤖 Azure OpenAI | GPT-4o | 2024-02-15-preview |
-| 🔧 Pydantic | 2.5+ | 2.6.1 |
+| 🐍 Python | 3.11+ | 3.12.10 |
+| 🤖 Azure OpenAI | GPT-4o | 2025-01-01-preview |
+| 🔧 Pydantic | 2.5+ | 2.10+ |
 | 🔄 asyncio | 3.11+ | Built-in |
 
 ---
@@ -651,6 +649,6 @@ In the next lab, you will containerize your agent system and deploy it to Azure 
 
 [← Lab 04](../04-build-rag-pipeline/README.md) | **Lab 05** | [Lab 06 →](../06-deploy-with-azd/README.md)
 
-📅 Last Updated: 2026-02-04 | 📝 Version: 1.0.0
+📅 Last Updated: 2026-02-26 | 📝 Version: 1.1.0
 
 </div>

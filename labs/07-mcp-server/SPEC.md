@@ -8,7 +8,7 @@ A successfully completed Lab 07 demonstrates:
 
 1. **MCP Server Running**: The 47 Doors backend runs as an MCP server using stdio transport
 2. **Tools Exposed**: All four required tools are discoverable by MCP clients
-3. **VS Code Integration**: Copilot chat can invoke tools via `@47doors` mentions
+3. **VS Code Integration**: Copilot chat can invoke tools via `Copilot Agent Mode` mentions
 4. **RAG Integration**: The `university_support_query` tool returns contextual answers using your Lab 05 RAG pipeline
 
 ## Deliverables
@@ -20,7 +20,7 @@ A successfully completed Lab 07 demonstrates:
 | File Location | `backend/app/mcp_server.py` |
 | Server Name | `47doors-university-support` |
 | Transport | stdio (standard input/output) |
-| Dependencies | `mcp`, `anthropic-mcp` in requirements.txt |
+| Dependencies | `mcp`, `` in requirements.txt |
 
 **Acceptance Criteria**:
 - [ ] Server starts without errors when run via `python backend/mcp_main.py`
@@ -54,13 +54,13 @@ A successfully completed Lab 07 demonstrates:
 
 **Acceptance Criteria**:
 - [ ] VS Code recognizes the MCP server configuration
-- [ ] `@47doors` appears in Copilot chat agent list
+- [ ] `Copilot Agent Mode` appears in Copilot chat agent list
 - [ ] Environment variables are passed correctly to MCP server
 
 ### Deliverable 4: Working Integration
 
 **Acceptance Criteria**:
-- [ ] Typing `@47doors What is the deadline for housing applications?` returns a RAG-powered answer
+- [ ] Typing `Copilot Agent Mode What is the deadline for housing applications?` returns a RAG-powered answer
 - [ ] The answer includes source citations
 - [ ] Multiple consecutive queries work without server restart
 - [ ] Error cases (unknown category, empty query) are handled gracefully
@@ -72,7 +72,7 @@ A successfully completed Lab 07 demonstrates:
 | MCP Server Starts | 2 | Server runs without errors, stdio transport works |
 | Tools Discoverable | 2 | `list_tools()` returns all 4 tools with correct schemas |
 | RAG Tool Works | 3 | `university_support_query` returns contextual answers with sources |
-| VS Code Integration | 2 | `@47doors` queries work in Copilot chat |
+| VS Code Integration | 2 | `Copilot Agent Mode` queries work in Copilot chat |
 | Error Handling | 1 | Graceful handling of edge cases and errors |
 | **Total** | **10** | **Stretch goal bonus points** |
 
@@ -104,7 +104,7 @@ python backend/mcp_main.py
 # Should start without errors (Ctrl+C to stop)
 
 # 2. Dependencies installed
-pip show mcp anthropic-mcp
+pip show mcp 
 # Should show package info for both
 
 # 3. VS Code config exists
@@ -115,7 +115,7 @@ cat .vscode/mcp.json
 In VS Code:
 1. Open Copilot Chat (Ctrl+Shift+I)
 2. Type `@` and verify `47doors` appears
-3. Send: `@47doors List all FAQ categories`
+3. Send: `Copilot Agent Mode List all FAQ categories`
 4. Verify response lists your categories
 
 ## Common Issues That Block Completion
@@ -132,7 +132,7 @@ In VS Code:
 
 You have successfully completed Lab 07 when:
 
-1. You can ask `@47doors` questions in VS Code Copilot
+1. You can ask `Copilot Agent Mode` questions in VS Code Copilot
 2. Answers are contextually relevant (using your RAG pipeline)
 3. Source citations appear in responses
 4. The demo works reliably for multiple queries

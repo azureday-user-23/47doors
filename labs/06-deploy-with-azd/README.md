@@ -151,7 +151,7 @@ Your backend Dockerfile should look similar to:
 
 ```dockerfile
 # 🐳 Backend Dockerfile
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
@@ -258,7 +258,7 @@ Verify installation:
 
 ```bash
 azd version
-# Expected: azd version 1.x.x
+# Expected: azd version 1.20+ (or later)
 ```
 
 #### 3b: 🔐 Authenticate with Azure
@@ -365,7 +365,7 @@ azd show
 
 ```bash
 # 🔗 Get the backend URL
-BACKEND_URL=$(azd env get-value AZURE_CONTAINERAPP_URL)
+BACKEND_URL=$(azd env get-values | grep AZURE_CONTAINERAPP_URL | cut -d= -f2)
 
 # 💚 Test health endpoint
 curl $BACKEND_URL/api/health
@@ -526,11 +526,11 @@ This completes the deployment phase of the hackathon. You now have a fully funct
 
 | Component         | Required Version | Tested Version |
 | ----------------- | ---------------- | -------------- |
-| 🐳 Docker         | 20.10+           | 24.0.7         |
-| 📦 Docker Compose | 2.0+             | 2.23.0         |
-| ☁️ azd            | 1.5+             | 1.7.0          |
-| 🔧 Azure CLI      | 2.50+            | 2.56.0         |
-| 🏗️ Bicep          | 0.22+            | 0.24.24        |
+| 🐳 Docker         | 20.10+           | 27.x         |
+| 📦 Docker Compose | 2.0+             | 2.32+         |
+| ☁️ azd            | 1.10+             | 1.20.3          |
+| 🔧 Azure CLI      | 2.60+            | 2.77.0         |
+| 🏗️ Bicep          | 0.28+            | 0.32+        |
 
 ---
 

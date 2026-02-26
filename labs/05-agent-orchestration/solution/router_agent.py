@@ -150,7 +150,7 @@ class RouterAgent:
             self.client = AzureOpenAI(
                 azure_endpoint=openai_endpoint,
                 api_key=openai_key,
-                api_version="2024-02-01",
+                api_version="2025-01-01-preview",
             )
         else:
             # Try environment variables, but don't fail if not present
@@ -161,7 +161,7 @@ class RouterAgent:
                 self.client = AzureOpenAI(
                     azure_endpoint=endpoint,
                     api_key=key,
-                    api_version="2024-02-01",
+                    api_version="2025-01-01-preview",
                 )
             else:
                 self.client = None

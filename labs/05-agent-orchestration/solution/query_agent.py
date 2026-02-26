@@ -261,7 +261,7 @@ Respond with ONLY valid JSON in this exact format:
             self.client = AzureOpenAI(
                 azure_endpoint=endpoint,
                 api_key=key,
-                api_version="2024-02-01",
+                api_version="2025-01-01-preview",
             )
 
         self.model = model

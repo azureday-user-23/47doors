@@ -285,7 +285,7 @@ code .env
 ```bash
 # Quick test of Azure credentials
 curl -H "api-key: YOUR_KEY" \
-  "https://YOUR-RESOURCE.openai.azure.com/openai/deployments?api-version=2024-02-15-preview"
+  "https://YOUR-RESOURCE.openai.azure.com/openai/deployments?api-version=2025-01-01-preview"
 ```
 
 ---

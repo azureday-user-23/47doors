@@ -574,7 +574,7 @@ async def create_support_ticket(
         "department": department,
         "priority": priority.lower(),
         "status": "open",
-        "created_at": datetime.utcnow().isoformat() + "Z",
+        "created_at": datetime.now().isoformat() + "Z",
         "estimated_response": response_times.get(priority.lower(), "2-3 business days"),
     }
 

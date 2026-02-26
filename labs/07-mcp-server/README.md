@@ -24,7 +24,7 @@ Checkpoints:
 □ Step 3: Create MCP Server Entry Point
 □ Step 4: Configure VS Code for MCP
 □ Step 5: Implement the 4 Required Tools
-□ Step 6: Test with VS Code Copilot
+□ Step 6: Test with Copilot Agent Mode
 ```
 
 ---
@@ -80,13 +80,12 @@ Add the MCP SDK to your project:
 
 ```bash
 cd backend
-pip install mcp anthropic-mcp
+pip install "mcp>=1.6.0"
 ```
 
 Add to `requirements.txt`:
 ```
-mcp>=1.0.0
-anthropic-mcp>=0.1.0
+mcp>=1.6.0
 ```
 
 ### 🔹 Step 2: Create the MCP Server Module (15 minutes)
@@ -101,7 +100,7 @@ Exposes RAG-powered support tools via Model Context Protocol
 import asyncio
 from typing import Any
 from mcp.server import Server
-from mcp.server.models import InitializationOptions
+# InitializationOptions removed in MCP SDK 1.1+; server info is set via Server() constructor
 from mcp.server.stdio import stdio_server
 from mcp.types import (
     Tool,
@@ -259,7 +258,7 @@ async def handle_call_tool(name: str, arguments: dict[str, Any]) -> list[TextCon
 
     elif name == "submit_support_ticket":
         # 🎫 In a real implementation, this would create a ticket in your system
-        ticket_id = f"TKT-{asyncio.get_event_loop().time():.0f}"
+        ticket_id = f"TKT-{int(__import__("time").time()):.0f}"
 
         response_text = f"""## 🎫 Support Ticket Created
 
@@ -296,11 +295,7 @@ async def main():
         await server.run(
             read_stream,
             write_stream,
-            InitializationOptions(
-                server_name="47doors-university-support",
-                server_version="1.0.0"
             )
-        )
 
 
 if __name__ == "__main__":
@@ -334,7 +329,7 @@ Create or update `.vscode/mcp.json` in your project root:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "47doors": {
       "command": "python",
       "args": ["backend/mcp_main.py"],
@@ -362,35 +357,36 @@ Your MCP server should expose these four tools:
 
 The code in Step 2 implements all four. Customize them to match your existing service layer.
 
-### 🔹 Step 6: Test with VS Code Copilot (10 minutes)
+### 🔹 Step 6: Test with Copilot Agent Mode (10 minutes)
 
 1. 🔄 **Restart VS Code** to load the MCP configuration
 
-2. 💬 **Open Copilot Chat** (Ctrl+Shift+I or Cmd+Shift+I)
+2. 💬 **Open Copilot Chat** and switch to **Agent Mode** (click the mode selector at the top of the chat panel and choose "Agent")
 
 3. ✅ **Verify MCP Server Connection**:
-   - Type `@` in the chat to see available agents
-   - You should see `@47doors` listed
+   - In the chat input, click the **Tools** icon to see available MCP tools
+   - You should see tools from your `47doors` MCP server listed (e.g., `university_support_query`, `list_faq_categories`)
+   - MCP tools are automatically discovered in Agent Mode -- no `@` prefix is needed
 
 4. 🧪 **Test Each Tool**:
 
    ```
-   @47doors What are the housing options for freshmen?
+   What are the housing options for freshmen?
    ```
    Expected: RAG-powered response with sources ✅
 
    ```
-   @47doors List all FAQ categories
+   List all FAQ categories
    ```
    Expected: List of categories with descriptions ✅
 
    ```
-   @47doors Show me all financial aid FAQs
+   Show me all financial aid FAQs
    ```
    Expected: FAQs from the financial_aid category ✅
 
    ```
-   @47doors I can't find information about parking permits, please create a ticket
+   I can't find information about parking permits, please create a ticket
    ```
    Expected: Support ticket confirmation ✅
 
@@ -409,7 +405,7 @@ When you complete this lab, verify the following:
 
 - [ ] 🚀 MCP server starts without errors
 - [ ] 🔧 `university_support_query` tool responds to questions
-- [ ] 💬 `@47doors` queries work in VS Code Copilot chat
+- [ ] 💬 Copilot Agent Mode invokes your MCP tools correctly
 - [ ] ✅ All four tools are discoverable and functional
 
 ---
@@ -421,9 +417,9 @@ When you complete this lab, verify the following:
 ```
 Error: ModuleNotFoundError: No module named 'mcp'
 ```
-**Solution**: Ensure you installed the MCP SDK: `pip install mcp anthropic-mcp`
+**Solution**: Ensure you installed the MCP SDK: `pip install "mcp>=1.6.0"`
 
-### ❌ VS Code Doesn't Show @47doors
+### ❌ MCP Tools Don't Appear in Agent Mode
 
 1. 📄 Check that `.vscode/mcp.json` exists and has valid JSON
 2. 🔄 Restart VS Code completely (not just reload window)
@@ -492,8 +488,8 @@ Error: Azure OpenAI endpoint not configured
 
 After completing this lab, you have built a full-stack AI-powered application:
 
-1. 🎨 **Labs 01-02**: React frontend with chat interface
-2. 🔧 **Labs 03-04**: FastAPI backend with Azure integration
+1. 🎨 **Labs 01-02**: Understanding agents and Azure MCP setup
+2. 🔧 **Labs 03-04**: Spec-driven development and RAG pipeline
 3. 🔍 **Lab 05**: RAG pipeline with vector search
 4. 🚀 **Lab 06**: Deployment to Azure
 5. 🔌 **Lab 07**: MCP server for AI assistant integration
@@ -519,10 +515,10 @@ Consider these extensions:
 
 | Component | Required Version | Tested Version |
 |-----------|-----------------|----------------|
-| 🐍 Python | 3.11+ | 3.11.9 |
-| 🔌 MCP SDK | 1.0+ | 1.0.0 |
+| 🐍 Python | 3.11+ | 3.12.10 |
+| 🔌 MCP SDK | 1.6+ | 1.6.0 |
 | 🤖 GitHub Copilot | Latest | 1.x |
-| 🖥️ VS Code | 1.85+ | 1.86.0 |
+| 🖥️ VS Code | 1.96+ | 1.99+ |
 
 ---
 
@@ -530,6 +526,6 @@ Consider these extensions:
 
 [← Lab 06](../06-deploy-with-azd/README.md) | **Lab 07** | 🏆 Hackathon Complete!
 
-📅 Last Updated: 2026-02-04 | 📝 Version: 1.0.0
+📅 Last Updated: 2026-02-26 | 📝 Version: 1.1.0
 
 </div>
