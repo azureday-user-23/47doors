@@ -13,13 +13,6 @@ services:
     docker:
       path: Dockerfile
 
-  frontend:
-    project: ./frontend
-    language: js
-    host: staticwebapp
-    docker:
-      path: Dockerfile
-
 # Azure infrastructure
 infra:
   provider: bicep
@@ -44,7 +37,6 @@ hooks:
     shell: sh
     run: |
       echo "Deployment complete!"
-      echo "Frontend URL: ${AZURE_STATICWEBAPP_URL}"
       echo "Backend URL: ${AZURE_CONTAINERAPP_URL}"
       echo "API Health: ${AZURE_CONTAINERAPP_URL}/api/health"
 

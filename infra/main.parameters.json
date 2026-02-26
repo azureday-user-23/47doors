@@ -6,7 +6,10 @@
       "value": "frontdoor"
     },
     "location": {
-      "value": "eastus"
+      "value": "southcentralus"
+    },
+    "cosmosLocation": {
+      "value": "canadacentral"
     },
     "openAiModel": {
       "value": "gpt-4o"
