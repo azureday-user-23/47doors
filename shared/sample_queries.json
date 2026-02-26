@@ -503,6 +503,195 @@
       "difficulty": "hard",
       "is_ambiguous": true,
       "notes": "Intentionally vague, requires triage"
+    },
+    {
+      "query_id": "tpm-001",
+      "query": "The financial aid system integration is showing my award letter incorrectly after the batch update last night",
+      "expected_intent": "financial_aid",
+      "expected_department": "Financial Aid Office",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "System integration issue disguised as IT - but core issue is financial aid data"
+    },
+    {
+      "query_id": "tpm-002",
+      "query": "My work-study hours from last semester didn't sync to my payroll",
+      "expected_intent": "financial_aid",
+      "expected_department": "Financial Aid Office",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Cross-system data sync issue - work-study is financial aid"
+    },
+    {
+      "query_id": "tpm-003",
+      "query": "Can I get a breakdown of how the new scholarship algorithm calculated my merit award?",
+      "expected_intent": "financial_aid",
+      "expected_department": "Financial Aid Office",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Algorithm/system transparency question about financial aid"
+    },
+    {
+      "query_id": "tpm-004",
+      "query": "The course catalog API is returning different prerequisites than what my advisor told me",
+      "expected_intent": "registration",
+      "expected_department": "Registrar",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Data consistency between systems - course catalog is registrar owned"
+    },
+    {
+      "query_id": "tpm-005",
+      "query": "My transfer credits from the articulation agreement aren't mapping to the new degree requirements",
+      "expected_intent": "registration",
+      "expected_department": "Registrar",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Complex data migration issue - transfer credits are registrar"
+    },
+    {
+      "query_id": "tpm-006",
+      "query": "The waitlist notification system never emailed me when a spot opened",
+      "expected_intent": "registration",
+      "expected_department": "Registrar",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Notification pipeline failure - waitlist is registration"
+    },
+    {
+      "query_id": "tpm-007",
+      "query": "The housing portal assignment shows I'm in Building A but the access card system has me in Building B",
+      "expected_intent": "housing",
+      "expected_department": "Housing Services",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "System sync issue between housing and access control"
+    },
+    {
+      "query_id": "tpm-008",
+      "query": "I submitted my roommate preference but the matching algorithm paired me with someone I didn't select",
+      "expected_intent": "housing",
+      "expected_department": "Housing Services",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Algorithm discrepancy - roommate matching is housing"
+    },
+    {
+      "query_id": "tpm-009",
+      "query": "The room swap request form keeps timing out after I upload my documentation",
+      "expected_intent": "housing",
+      "expected_department": "Housing Services",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "UI/technical issue but housing context - housing owns the form"
+    },
+    {
+      "query_id": "tpm-010",
+      "query": "The SSO redirect loop keeps happening when I switch between Canvas and the student portal",
+      "expected_intent": "it_support",
+      "expected_department": "IT Help Desk",
+      "difficulty": "easy",
+      "is_ambiguous": false,
+      "notes": "Clear technical issue - SSO is IT"
+    },
+    {
+      "query_id": "tpm-011",
+      "query": "My MFA token isn't syncing after the identity provider migration last week",
+      "expected_intent": "it_support",
+      "expected_department": "IT Help Desk",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Post-migration support - MFA is IT"
+    },
+    {
+      "query_id": "tpm-012",
+      "query": "The batch job that syncs my enrollment to Office 365 groups failed and I lost access to my team channels",
+      "expected_intent": "it_support",
+      "expected_department": "IT Help Desk",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Enterprise integration issue - O365 access is IT"
+    },
+    {
+      "query_id": "tpm-013",
+      "query": "The degree audit dashboard shows 100% complete but my advisor's system says I'm missing a capstone",
+      "expected_intent": "academic_advising",
+      "expected_department": "Academic Advising Center",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Dashboard data discrepancy - degree audit is advising"
+    },
+    {
+      "query_id": "tpm-014",
+      "query": "I need to know if the new data science certificate will count toward my CS minor requirements",
+      "expected_intent": "academic_advising",
+      "expected_department": "Academic Advising Center",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "New program requirements - certificate/minor is advising"
+    },
+    {
+      "query_id": "tpm-015",
+      "query": "My four-year plan in the advising tool doesn't reflect the curriculum change that took effect this term",
+      "expected_intent": "academic_advising",
+      "expected_department": "Academic Advising Center",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Data not updated after policy change - advising tool is advising"
+    },
+    {
+      "query_id": "tpm-016",
+      "query": "The payment confirmation page showed success but my balance didn't update in the billing system",
+      "expected_intent": "student_accounts",
+      "expected_department": "Bursar/Student Accounts",
+      "difficulty": "medium",
+      "is_ambiguous": false,
+      "notes": "Transaction completion verification - billing is student accounts"
+    },
+    {
+      "query_id": "tpm-017",
+      "query": "I set up autopay but the system charged my old card after I updated my payment method",
+      "expected_intent": "student_accounts",
+      "expected_department": "Bursar/Student Accounts",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Payment method update failure - autopay is student accounts"
+    },
+    {
+      "query_id": "tpm-018",
+      "query": "The tuition estimator tool quoted me $5,000 less than what actually posted to my account",
+      "expected_intent": "student_accounts",
+      "expected_department": "Bursar/Student Accounts",
+      "difficulty": "hard",
+      "is_ambiguous": false,
+      "notes": "Calculator vs actual billing discrepancy - tuition billing is student accounts"
+    },
+    {
+      "query_id": "tpm-019",
+      "query": "The mobile app is crashing whenever I try to view my schedule and my bill at the same time",
+      "expected_intent": "general",
+      "expected_department": null,
+      "difficulty": "hard",
+      "is_ambiguous": true,
+      "notes": "Multi-module app crash - unclear owner, needs triage"
+    },
+    {
+      "query_id": "tpm-020",
+      "query": "I've contacted three different departments and no one can tell me why my account has a hold",
+      "expected_intent": "general",
+      "expected_department": null,
+      "difficulty": "hard",
+      "is_ambiguous": true,
+      "notes": "Multi-department escalation needed - frustration requires human"
+    },
+    {
+      "query_id": "tpm-021",
+      "query": "Who owns the data integration between the new CRM and the legacy student information system?",
+      "expected_intent": "general",
+      "expected_department": null,
+      "difficulty": "hard",
+      "is_ambiguous": true,
+      "notes": "System ownership question - requires human escalation"
     }
   ]
 }

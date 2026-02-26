@@ -69,14 +69,8 @@ class AzureOpenAILLMService(LLMServiceInterface):
             # Return empty dict if parsing fails
             return {}
 
-    async def classify_intent(
-        self,
-        message: str,
-        conversation_history: Optional[list[dict]] = None,
-    ) -> QueryResult:
-        """Classify intent using Azure OpenAI GPT-4o."""
-
-        system_prompt = """You are a university support system assistant that classifies student queries.
+    # Default system prompt for intent classification
+    DEFAULT_CLASSIFY_PROMPT = """You are a university support system assistant that classifies student queries.
 
 Analyze the student's message and return a JSON object with:
 {
@@ -110,7 +104,17 @@ Department routing guide:
 
 Always respond with valid JSON only."""
 
-        messages = [{"role": "system", "content": system_prompt}]
+    async def classify_intent(
+        self,
+        message: str,
+        conversation_history: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
+    ) -> QueryResult:
+        """Classify intent using Azure OpenAI GPT-4o."""
+
+        prompt = system_prompt if system_prompt else self.DEFAULT_CLASSIFY_PROMPT
+
+        messages = [{"role": "system", "content": prompt}]
 
         # Add conversation history if provided
         if conversation_history:
@@ -173,16 +177,20 @@ Always respond with valid JSON only."""
                 urgency_indicators=[],
             )
 
+    # Default system prompt for clarification questions
+    DEFAULT_CLARIFICATION_PROMPT = """You are a helpful university support assistant.
+Generate a friendly, concise clarification question to help understand what the student needs.
+Keep it brief (1-2 sentences) and offer clear options when possible."""
+
     async def generate_clarification_question(
         self,
         message: str,
         possible_intents: list[str],
+        system_prompt: Optional[str] = None,
     ) -> str:
         """Generate a clarification question using Azure OpenAI."""
 
-        system_prompt = """You are a helpful university support assistant.
-Generate a friendly, concise clarification question to help understand what the student needs.
-Keep it brief (1-2 sentences) and offer clear options when possible."""
+        prompt = system_prompt if system_prompt else self.DEFAULT_CLARIFICATION_PROMPT
 
         user_prompt = f"""The student said: "{message}"
 
@@ -191,7 +199,7 @@ This could be about: {', '.join(possible_intents)}
 Generate a clarification question to understand what they need."""
 
         messages = [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": user_prompt},
         ]
 
@@ -203,28 +211,8 @@ Generate a clarification question to understand what they need."""
             options = ", ".join(possible_intents[:3]).replace("_", " ")
             return f"I want to make sure I help you with the right thing. Are you asking about {options}?"
 
-    async def generate_response_message(
-        self,
-        intent: str,
-        department: Department,
-        ticket_id: Optional[str],
-        escalated: bool,
-        estimated_response_time: str,
-        original_message: Optional[str] = None,
-        knowledge_articles: Optional[list] = None,
-        kb_article_contents: Optional[list[dict]] = None,
-    ) -> str:
-        """Generate a user-friendly response message with self-service info using Azure OpenAI."""
-
-        # Build KB context for the LLM
-        kb_context = ""
-        if kb_article_contents:
-            kb_context = "\n\nKnowledge Base Articles (use these to help the student):\n"
-            for i, article in enumerate(kb_article_contents, 1):
-                kb_context += f"\n---Article {i}: {article.get('title', 'N/A')}---\n"
-                kb_context += f"{article.get('content', article.get('snippet', 'No content available'))}\n"
-
-        system_prompt = """You are a helpful university support assistant. Your goal is to provide IMMEDIATE, ACTIONABLE help to students.
+    # Default system prompt for response generation
+    DEFAULT_RESPONSE_PROMPT = """You are a helpful university support assistant. Your goal is to provide IMMEDIATE, ACTIONABLE help to students.
 
 When knowledge base articles are provided:
 1. DIRECTLY answer the student's question using the KB article content
@@ -236,6 +224,30 @@ If a ticket was created, mention it briefly at the end as a reference number.
 If escalated to human, explain that a staff member will follow up.
 
 Keep the response friendly, concise (3-5 sentences), and focused on solving their problem immediately."""
+
+    async def generate_response_message(
+        self,
+        intent: str,
+        department: Department,
+        ticket_id: Optional[str],
+        escalated: bool,
+        estimated_response_time: str,
+        original_message: Optional[str] = None,
+        knowledge_articles: Optional[list] = None,
+        kb_article_contents: Optional[list[dict]] = None,
+        system_prompt: Optional[str] = None,
+    ) -> str:
+        """Generate a user-friendly response message with self-service info using Azure OpenAI."""
+
+        # Build KB context for the LLM
+        kb_context = ""
+        if kb_article_contents:
+            kb_context = "\n\nKnowledge Base Articles (use these to help the student):\n"
+            for i, article in enumerate(kb_article_contents, 1):
+                kb_context += f"\n---Article {i}: {article.get('title', 'N/A')}---\n"
+                kb_context += f"{article.get('content', article.get('snippet', 'No content available'))}\n"
+
+        prompt = system_prompt if system_prompt else self.DEFAULT_RESPONSE_PROMPT
 
         user_prompt = f"""Student's question: {original_message or intent.replace('_', ' ')}
 
@@ -249,7 +261,7 @@ Expected response time: {estimated_response_time}
 Provide a helpful response that directly addresses the student's question using the knowledge base information. If KB articles contain step-by-step instructions, include them. Be specific and actionable."""
 
         messages = [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": user_prompt},
         ]
 
