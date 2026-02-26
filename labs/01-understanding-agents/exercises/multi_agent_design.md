@@ -7,22 +7,26 @@ Design a support workflow that classifies user requests, routes them safely, and
 ## Components
 
 1. QueryAgent
+
 - Input: user message and recent context.
 - Output: intent, confidence, entities.
 - Responsibility: understanding only.
 
 2. RouterAgent
+
 - Input: structured output from QueryAgent.
 - Output: target specialist, priority, and rationale.
 - Responsibility: decision policy and branching.
 
 3. Action Specialists
+
 - RetrieveAgent for knowledge lookups with citations.
 - TicketAgent for issue creation and status tracking.
 - EscalationAgent for policy-sensitive or urgent requests.
 - GeneralAgent for small talk and low-risk replies.
 
 4. Orchestrator
+
 - Maintains session state.
 - Executes stage sequence.
 - Handles retries and fallbacks.

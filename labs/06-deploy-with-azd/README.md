@@ -1,9 +1,9 @@
 # 🚀 Lab 06 - Deploy with azd
 
-| 📋 Attribute | Value |
-|-------------|-------|
-| ⏱️ **Duration** | 90 minutes |
-| 📊 **Difficulty** | ⭐⭐⭐ Advanced |
+| 📋 Attribute         | Value            |
+| -------------------- | ---------------- |
+| ⏱️ **Duration**      | 90 minutes       |
+| 📊 **Difficulty**    | ⭐⭐⭐ Advanced  |
 | 🎯 **Prerequisites** | Lab 05 completed |
 
 ---
@@ -42,13 +42,13 @@ By the end of this lab, you will be able to:
 
 ### 🌟 Key Benefits
 
-| ✨ Feature | 📝 Description |
-|---------|-------------|
-| **Single Command Deployment** | `azd up` provisions infrastructure AND deploys your code |
-| **Template-Based** | Uses `azure.yaml` to define your application structure |
-| **Infrastructure as Code** | Integrates with Bicep/Terraform for repeatable infrastructure |
-| **Environment Management** | Manage multiple environments (dev, staging, prod) |
-| **CI/CD Pipeline Generation** | Auto-generate GitHub Actions or Azure DevOps pipelines |
+| ✨ Feature                    | 📝 Description                                                |
+| ----------------------------- | ------------------------------------------------------------- |
+| **Single Command Deployment** | `azd up` provisions infrastructure AND deploys your code      |
+| **Template-Based**            | Uses `azure.yaml` to define your application structure        |
+| **Infrastructure as Code**    | Integrates with Bicep/Terraform for repeatable infrastructure |
+| **Environment Management**    | Manage multiple environments (dev, staging, prod)             |
+| **CI/CD Pipeline Generation** | Auto-generate GitHub Actions or Azure DevOps pipelines        |
 
 ### 🏗️ How azd Works
 
@@ -85,6 +85,7 @@ infra:
 ```
 
 This tells azd:
+
 - 📦 What services make up your application
 - 🐍 What language/runtime each service uses
 - 🏠 How to host each service (Container Apps, Static Web Apps, etc.)
@@ -112,14 +113,14 @@ In this lab, you will deploy your agent system to Azure:
 
 ### ☁️ Azure Resources Created
 
-| 🔧 Resource | 📝 Purpose |
-|----------|---------|
+| 🔧 Resource                       | 📝 Purpose                       |
+| --------------------------------- | -------------------------------- |
 | 📦 **Container Apps Environment** | Hosts your containerized backend |
-| 🗄️ **Azure Container Registry** | Stores your Docker images |
-| 🤖 **Azure OpenAI** | LLM inference for your agent |
-| 🔍 **Azure AI Search** | Vector search for RAG |
-| 💾 **Cosmos DB** | Session and conversation storage |
-| 📊 **Log Analytics** | Monitoring and logging |
+| 🗄️ **Azure Container Registry**   | Stores your Docker images        |
+| 🤖 **Azure OpenAI**               | LLM inference for your agent     |
+| 🔍 **Azure AI Search**            | Vector search for RAG            |
+| 💾 **Cosmos DB**                  | Session and conversation storage |
+| 📊 **Log Analytics**              | Monitoring and logging           |
 
 > ℹ️ **Lab note:** The reference `azd` path deploys the backend service first (Container Apps). Frontend static hosting can be added as a follow-up once subscription provider registration allows it.
 
@@ -180,6 +181,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 Key elements:
+
 - 🏗️ **Multi-stage builds** for smaller images (if needed)
 - 🔒 **Non-root user** for security
 - 💚 **Health check** for container orchestration
@@ -233,6 +235,7 @@ curl http://localhost:8000/api/health
 #### 2e: 🌐 Test the Application
 
 Open your browser and navigate to:
+
 - 🎨 Frontend: http://localhost:3000
 - 📚 Backend API docs: http://localhost:8000/docs
 
@@ -252,6 +255,7 @@ curl -fsSL https://aka.ms/install-azd.sh | bash
 ```
 
 Verify installation:
+
 ```bash
 azd version
 # Expected: azd version 1.x.x
@@ -317,6 +321,7 @@ azd up --no-prompt
 ```
 
 This single command:
+
 1. ☁️ Creates all Azure resources defined in your Bicep templates
 2. 🐳 Builds your Docker containers
 3. ⬆️ Pushes images to Azure Container Registry
@@ -411,13 +416,13 @@ azd down
 
 By the end of this lab, you should have:
 
-| 📋 Deliverable | ✅ Success Criteria |
-|-------------|------------------|
+| 📋 Deliverable       | ✅ Success Criteria                                    |
+| -------------------- | ------------------------------------------------------ |
 | 🐳 Local Docker Test | Application runs successfully with `docker compose up` |
-| 📄 azd Configuration | `azure.yaml` properly configured for your services |
-| ☁️ Azure Deployment | Application deployed with `azd up` |
-| 💚 Health Check | `/api/health` endpoint returns healthy status |
-| 📊 Monitoring Access | Able to view container logs in Azure |
+| 📄 azd Configuration | `azure.yaml` properly configured for your services     |
+| ☁️ Azure Deployment  | Application deployed with `azd up`                     |
+| 💚 Health Check      | `/api/health` endpoint returns healthy status          |
+| 📊 Monitoring Access | Able to view container logs in Azure                   |
 
 ---
 
@@ -425,27 +430,30 @@ By the end of this lab, you should have:
 
 ### ⚡ Quick Fixes (Under 2 Minutes)
 
-| ❌ Error | ✅ Quick Fix |
-|-------|-----------|
-| `docker: command not found` | Start Docker Desktop application |
-| `azd: command not found` | Restart terminal after installation |
-| `UNAUTHORIZED` during push | Run `azd auth login` again |
-| Container exits immediately | Check logs: `docker compose logs backend` |
-| Port already in use | Stop other containers: `docker compose down` |
+| ❌ Error                    | ✅ Quick Fix                                 |
+| --------------------------- | -------------------------------------------- |
+| `docker: command not found` | Start Docker Desktop application             |
+| `azd: command not found`    | Restart terminal after installation          |
+| `UNAUTHORIZED` during push  | Run `azd auth login` again                   |
+| Container exits immediately | Check logs: `docker compose logs backend`    |
+| Port already in use         | Stop other containers: `docker compose down` |
 
 ### ⚠️ Common Issues
 
 **Issue:** Docker build fails with "no such file or directory"
+
 - ✅ **Solution:** Ensure you're running commands from the project root
 - ✅ **Solution:** Verify all file paths in Dockerfile are correct
 - ✅ **Solution:** Check that requirements.txt exists in the backend directory
 
 **Issue:** `azd up` fails with authentication error
+
 - ✅ **Solution:** Run `azd auth login` again
 - ✅ **Solution:** Verify your Azure subscription is active
 - ✅ **Solution:** Check that you have Contributor access to the subscription
 
 **Issue:** `azd up` fails with `MissingSubscriptionRegistration`
+
 - ✅ **Solution:** Ask a subscription admin to register required providers:
   ```bash
   az provider register -n Microsoft.App --subscription <sub-id> --wait
@@ -453,11 +461,13 @@ By the end of this lab, you should have:
   ```
 
 **Issue:** Cosmos DB creation fails due regional capacity
+
 - ✅ **Solution:** Use a dedicated Cosmos region parameter (for example `canadacentral`)
 - ✅ **Solution:** Keep app hosting in your primary region and Cosmos in an allowed region
 - ✅ **Solution:** For lab continuity, temporarily deploy mock mode then re-enable Cosmos
 
 **Issue:** Container fails to start in Azure
+
 - ✅ **Solution:** Check container logs: `az containerapp logs show`
 - ✅ **Solution:** Verify environment variables are set correctly
 - ✅ **Solution:** Ensure the health check endpoint returns 200
@@ -502,6 +512,7 @@ Your AI support agent is now running in production on Azure Container Apps, read
 ## 🏆 Congratulations!
 
 You have successfully deployed your AI agent to Azure. Your agent pipeline from Labs 04 and 05 is now:
+
 - 🐳 Containerized and portable
 - ☁️ Running in Azure Container Apps
 - 💚 Monitored with health checks
@@ -513,13 +524,13 @@ This completes the deployment phase of the hackathon. You now have a fully funct
 
 ## 📊 Version Matrix
 
-| Component | Required Version | Tested Version |
-|-----------|-----------------|----------------|
-| 🐳 Docker | 20.10+ | 24.0.7 |
-| 📦 Docker Compose | 2.0+ | 2.23.0 |
-| ☁️ azd | 1.5+ | 1.7.0 |
-| 🔧 Azure CLI | 2.50+ | 2.56.0 |
-| 🏗️ Bicep | 0.22+ | 0.24.24 |
+| Component         | Required Version | Tested Version |
+| ----------------- | ---------------- | -------------- |
+| 🐳 Docker         | 20.10+           | 24.0.7         |
+| 📦 Docker Compose | 2.0+             | 2.23.0         |
+| ☁️ azd            | 1.5+             | 1.7.0          |
+| 🔧 Azure CLI      | 2.50+            | 2.56.0         |
+| 🏗️ Bicep          | 0.22+            | 0.24.24        |
 
 ---
 

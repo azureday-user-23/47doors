@@ -170,29 +170,29 @@ Quick reference for coaches to resolve common participant issues. Each fix shoul
   4. Reload VS Code window (Ctrl/Cmd + Shift + P → "Reload Window")
 
   ### AADSTS53003 During Azure Login
-
   - **Symptom**: Login page shows "You don't have access to this resource" with error code `53003`; `az login` and `azd auth login` fail in Codespaces
   - **Cause**: Tenant Conditional Access blocks user-interactive Azure CLI login in the current context
   - **Quick Fix**:
     1. Use service principal auth instead of browser login:
-      ```bash
-      az login --service-principal -u <AZURE_CLIENT_ID> -p <AZURE_CLIENT_SECRET> --tenant <AZURE_TENANT_ID>
-      az account set --subscription <AZURE_SUBSCRIPTION_ID>
-      azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
-      ```
+    ```bash
+    az login --service-principal -u <AZURE_CLIENT_ID> -p <AZURE_CLIENT_SECRET> --tenant <AZURE_TENANT_ID>
+    az account set --subscription <AZURE_SUBSCRIPTION_ID>
+    azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
+    ```
+
     2. Ensure the SP has RBAC on subscription/resource group
 
   ### Azure MCP Package Requires Node 20+
-
   - **Symptom**: `npx -y @azure/mcp@latest --version` fails with engine mismatch on Node 18
   - **Cause**: `@azure/mcp` currently requires Node.js >= 20
   - **Quick Fix**:
     1. Switch Node version:
-      ```bash
-      source /usr/local/share/nvm/nvm.sh
-      nvm install 20
-      nvm use 20
-      ```
+    ```bash
+    source /usr/local/share/nvm/nvm.sh
+    nvm install 20
+    nvm use 20
+    ```
+
     2. Retry MCP checks and Lab 02 verification
 
 ---

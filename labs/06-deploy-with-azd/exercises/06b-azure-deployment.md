@@ -29,6 +29,7 @@ azd version
 ```
 
 If installed, you'll see output like:
+
 ```
 azd version 1.5.0 (commit abc123)
 ```
@@ -36,16 +37,19 @@ azd version 1.5.0 (commit abc123)
 ### 1.2 Install azd (if needed)
 
 **Windows (PowerShell as Administrator):**
+
 ```powershell
 winget install microsoft.azd
 ```
 
 **macOS:**
+
 ```bash
 brew tap azure/azd && brew install azd
 ```
 
 **Linux:**
+
 ```bash
 curl -fsSL https://aka.ms/install-azd.sh | bash
 ```
@@ -71,6 +75,7 @@ azd auth login
 This opens a browser window. Sign in with your Azure credentials.
 
 **Expected:** After successful login:
+
 ```
 Logged in to Azure.
 ```
@@ -127,6 +132,7 @@ cat azure.yaml
 ```
 
 **Expected contents:**
+
 ```yaml
 name: university-front-door-agent
 metadata:
@@ -279,6 +285,7 @@ azd show
 ```
 
 **Expected output:**
+
 ```
 Showing deployed resources for environment: dev
 
@@ -302,15 +309,16 @@ curl -s "$BACKEND_URL/api/health" | jq .
 ```
 
 **Expected response:**
+
 ```json
 {
   "status": "healthy",
   "timestamp": "2024-01-15T10:30:00.000Z",
   "services": {
-    "llm": {"status": "up", "latency_ms": 50},
-    "ticketing": {"status": "up", "latency_ms": 30},
-    "knowledge_base": {"status": "up", "latency_ms": 25},
-    "session_store": {"status": "up", "latency_ms": 10}
+    "llm": { "status": "up", "latency_ms": 50 },
+    "ticketing": { "status": "up", "latency_ms": 30 },
+    "knowledge_base": { "status": "up", "latency_ms": 25 },
+    "session_store": { "status": "up", "latency_ms": 10 }
   }
 }
 ```
@@ -339,7 +347,8 @@ The baseline deployment path in this lab validates backend deployment first. Add
    - Container App (backend)
    - Container Registry
    - Log Analytics Workspace
-  - Static Web App (optional)
+
+- Static Web App (optional)
 
 **Checkpoint:** Health endpoint returns 200 with healthy status.
 
@@ -558,17 +567,17 @@ Your AI support agent is now running in production on Azure Container Apps.
 
 ## Key Commands Reference
 
-| Command | Purpose |
-|---------|---------|
-| `azd auth login` | Authenticate with Azure |
-| `azd env new <name>` | Create new environment |
-| `azd env set KEY value` | Set environment variable |
-| `azd up` | Provision and deploy |
-| `azd provision` | Only provision infrastructure |
-| `azd deploy` | Only deploy application |
-| `azd show` | Show deployed resources |
-| `azd env get-values` | Show all environment variables |
-| `azd down` | Delete all resources |
+| Command                 | Purpose                        |
+| ----------------------- | ------------------------------ |
+| `azd auth login`        | Authenticate with Azure        |
+| `azd env new <name>`    | Create new environment         |
+| `azd env set KEY value` | Set environment variable       |
+| `azd up`                | Provision and deploy           |
+| `azd provision`         | Only provision infrastructure  |
+| `azd deploy`            | Only deploy application        |
+| `azd show`              | Show deployed resources        |
+| `azd env get-values`    | Show all environment variables |
+| `azd down`              | Delete all resources           |
 
 ---
 

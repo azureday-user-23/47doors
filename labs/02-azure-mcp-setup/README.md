@@ -1,10 +1,10 @@
 # ☁️ Lab 02 - Azure MCP Setup
 
-| 📋 Attribute | Value |
-|-------------|-------|
-| ⏱️ **Duration** | 30 minutes |
-| 📊 **Difficulty** | ⭐⭐ Intermediate |
-| 🎯 **Prerequisites** | Lab 00 completed |
+| 📋 Attribute         | Value             |
+| -------------------- | ----------------- |
+| ⏱️ **Duration**      | 30 minutes        |
+| 📊 **Difficulty**    | ⭐⭐ Intermediate |
+| 🎯 **Prerequisites** | Lab 00 completed  |
 
 ---
 
@@ -44,6 +44,7 @@ The **Model Context Protocol (MCP)** is an open standard that enables AI assista
 ### 🌟 Why MCP Matters for Azure Development
 
 Without MCP, asking Copilot "What resources are in my resource group?" would require you to:
+
 1. 💻 Open a terminal
 2. ⌨️ Run `az resource list --resource-group myRG`
 3. 📋 Parse the JSON output
@@ -237,6 +238,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** `npx -y @azure/mcp@latest --version` returns an engine or command error
 
 **Solution:**
+
 1. ✅ Verify npm is installed: `npm --version`
 2. ✅ Verify Node.js version is 20+: `node --version`
 3. 🔄 Activate Node 20 with `nvm use 20`
@@ -247,18 +249,21 @@ Before moving to the next lab, confirm the following:
 **Problem:** Browser login succeeds but Azure CLI access is denied with error code `53003`
 
 **Solution:**
+
 1. Use service principal auth (Step 1 fallback)
 2. Ensure the SP has RBAC on subscription/resource group
 3. Use non-interactive azd auth:
-  ```bash
-  azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
-  ```
+
+```bash
+azd auth login --client-id <AZURE_CLIENT_ID> --client-secret <AZURE_CLIENT_SECRET> --tenant-id <AZURE_TENANT_ID> --no-prompt
+```
 
 ### ❌ @azure Queries Return "No MCP Server Found"
 
 **Problem:** Copilot doesn't recognize the @azure prefix
 
 **Solution:**
+
 1. 💾 Verify VS Code settings are saved correctly
 2. 🔄 Reload VS Code window: `Ctrl+Shift+P` > "Developer: Reload Window"
 3. 📦 Check that the GitHub Copilot extension is up to date
@@ -269,6 +274,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** @azure queries return "Authentication failed" or "Access denied"
 
 **Solution:**
+
 1. 🔐 Re-authenticate with Azure CLI: `az login`
 2. ✅ Verify correct subscription: `az account set --subscription "Your Subscription Name"`
 3. 🔑 Check that your account has Reader permissions on the resources you're querying
@@ -279,10 +285,11 @@ Before moving to the next lab, confirm the following:
 **Problem:** Queries hang or the MCP server crashes
 
 **Solution:**
+
 1. 📋 Check VS Code Output panel for MCP-related errors
 2. 🔍 Run the MCP server manually to see error output:
    ```bash
-  npx -y @azure/mcp@latest
+   npx -y @azure/mcp@latest
    ```
 3. 🌐 Ensure you have a stable network connection to Azure
 4. ⏱️ Try increasing timeout in VS Code settings if available
@@ -292,6 +299,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** GitHub Copilot Chat panel doesn't appear
 
 **Solution:**
+
 1. 🔑 Verify you have a GitHub Copilot subscription with Chat access
 2. 📦 Install the "GitHub Copilot Chat" extension separately if needed
 3. 🔐 Sign out and back into GitHub in VS Code
@@ -302,6 +310,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** @azure queries work but return unexpected data
 
 **Solution:**
+
 1. ✅ Verify you're querying the correct subscription: `az account show`
 2. 📦 Check that resources exist in the queried scope
 3. 🔍 Try more specific queries with resource group names
@@ -312,6 +321,7 @@ Before moving to the next lab, confirm the following:
 **Problem:** MCP server doesn't start on Windows
 
 **Solution:**
+
 1. 🔧 Run VS Code as Administrator (temporarily, for testing)
 2. 🔥 Check Windows Firewall isn't blocking the connection
 3. 💻 Try using Command Prompt instead of PowerShell
@@ -323,13 +333,13 @@ Before moving to the next lab, confirm the following:
 
 With Azure MCP configured, you can now:
 
-| 🔧 Traditional Workflow | 🚀 MCP-Enhanced Workflow |
-|---------------------|----------------------|
-| 🌐 Open Azure Portal | 💬 Ask `@azure` in VS Code |
-| 🖱️ Navigate through menus | 🗣️ Natural language query |
-| 📋 Copy/paste resource IDs | 📝 Get inline responses |
-| 🔄 Switch between tools | 🖥️ Stay in your IDE |
-| 📊 Manual JSON parsing | 🤖 AI-formatted answers |
+| 🔧 Traditional Workflow    | 🚀 MCP-Enhanced Workflow   |
+| -------------------------- | -------------------------- |
+| 🌐 Open Azure Portal       | 💬 Ask `@azure` in VS Code |
+| 🖱️ Navigate through menus  | 🗣️ Natural language query  |
+| 📋 Copy/paste resource IDs | 📝 Get inline responses    |
+| 🔄 Switch between tools    | 🖥️ Stay in your IDE        |
+| 📊 Manual JSON parsing     | 🤖 AI-formatted answers    |
 
 ### 💡 Example Workflow Integration
 
@@ -361,13 +371,13 @@ Raise your hand or ask in the hackathon chat channel. 💬
 
 ## 📊 Version Matrix
 
-| Component | Required Version | Tested Version |
-|-----------|-----------------|----------------|
-| 📦 Node.js | 20+ | 20.20.0 |
-| ☁️ Azure CLI | 2.50+ | 2.56.0 |
-| 🔌 Azure MCP Package | @azure/mcp latest | 2.0.0-beta.x |
-| 🤖 GitHub Copilot | Latest | 1.x |
-| 🖥️ VS Code | 1.85+ | 1.86.0 |
+| Component            | Required Version  | Tested Version |
+| -------------------- | ----------------- | -------------- |
+| 📦 Node.js           | 20+               | 20.20.0        |
+| ☁️ Azure CLI         | 2.50+             | 2.56.0         |
+| 🔌 Azure MCP Package | @azure/mcp latest | 2.0.0-beta.x   |
+| 🤖 GitHub Copilot    | Latest            | 1.x            |
+| 🖥️ VS Code           | 1.85+             | 1.86.0         |
 
 ---
 

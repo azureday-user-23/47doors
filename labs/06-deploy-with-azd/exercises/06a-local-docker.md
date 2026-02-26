@@ -30,6 +30,7 @@ docker --version
 ```
 
 **Expected output:**
+
 ```
 Docker version 24.x.x, build xxxxxxx
 ```
@@ -49,6 +50,7 @@ docker compose version
 ```
 
 **Expected output:**
+
 ```
 Docker Compose version v2.x.x
 ```
@@ -110,7 +112,7 @@ cat backend/requirements.txt
 Open `docker-compose.yml` in the project root:
 
 ```yaml
-version: '3.8'
+version: "3.8"
 
 services:
   backend:
@@ -144,6 +146,7 @@ docker compose build
 ```
 
 **Expected output:**
+
 ```
 [+] Building 45.2s (12/12) FINISHED
  => [backend internal] load build definition from Dockerfile
@@ -168,12 +171,14 @@ docker images | grep 47doors
 If the build fails, check:
 
 1. **Missing files:**
+
    ```bash
    ls -la backend/
    # Verify: Dockerfile, requirements.txt, app/ directory
    ```
 
 2. **Syntax errors in Dockerfile:**
+
    ```bash
    docker build -t test-backend ./backend 2>&1 | head -50
    ```
@@ -209,6 +214,7 @@ docker compose ps
 ```
 
 **Expected output:**
+
 ```
 NAME                    STATUS              PORTS
 47doors-backend-1      Up (healthy)        0.0.0.0:8000->8000/tcp
@@ -223,15 +229,16 @@ curl http://localhost:8000/api/health
 ```
 
 **Expected response:**
+
 ```json
 {
   "status": "healthy",
   "timestamp": "2024-01-15T10:30:00.000Z",
   "services": {
-    "llm": {"status": "up", "latency_ms": 5},
-    "ticketing": {"status": "up", "latency_ms": 3},
-    "knowledge_base": {"status": "up", "latency_ms": 2},
-    "session_store": {"status": "up", "latency_ms": 1}
+    "llm": { "status": "up", "latency_ms": 5 },
+    "ticketing": { "status": "up", "latency_ms": 3 },
+    "knowledge_base": { "status": "up", "latency_ms": 2 },
+    "session_store": { "status": "up", "latency_ms": 1 }
   }
 }
 ```
@@ -241,6 +248,7 @@ The key field to verify is `"status": "healthy"`. The individual service statuse
 ### 4.4 Test API Documentation
 
 Open your browser and navigate to:
+
 - **API Docs:** http://localhost:8000/docs
 - **Health:** http://localhost:8000/api/health
 

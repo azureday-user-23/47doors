@@ -9,6 +9,7 @@ This guide provides facilitators with a structured approach to leading the 47 Do
 Complete these items **before participants arrive**:
 
 ### Physical Environment
+
 - [ ] Projector/screen tested and working
 - [ ] Whiteboard markers available (at least 3 colors)
 - [ ] Power strips at each table cluster
@@ -17,6 +18,7 @@ Complete these items **before participants arrive**:
 - [ ] Water/refreshments station identified
 
 ### Technical Environment
+
 - [ ] Wi-Fi credentials posted visibly
 - [ ] Test internet connectivity from multiple locations in room
 - [ ] Azure subscription access verified for all participants
@@ -25,12 +27,14 @@ Complete these items **before participants arrive**:
 - [ ] Shared screen/demo machine ready with all labs pre-loaded
 
 ### Materials
+
 - [ ] Printed quick-reference cards (optional but helpful)
 - [ ] Sticky notes for "parking lot" questions
 - [ ] Name tags or table tents
 - [ ] Feedback forms ready (digital or paper)
 
 ### Pre-Flight Verification
+
 - [ ] Run through Lab 00 setup on a fresh account
 - [ ] Verify Azure OpenAI endpoints are responding
 - [ ] Confirm Azure AI Search index is accessible
@@ -45,19 +49,20 @@ Complete these items **before participants arrive**:
 Use this rapid triage sequence when multiple participants are blocked by Azure access issues:
 
 1. **Conditional Access block (`AADSTS53003`)**
-	- Switch affected participants to service principal auth workflow.
+   - Switch affected participants to service principal auth workflow.
 2. **No subscription visibility for SP**
-	- Confirm RBAC assignment at subscription or resource-group scope.
+   - Confirm RBAC assignment at subscription or resource-group scope.
 3. **`MissingSubscriptionRegistration` during `azd up`**
-	- Ask subscription admin to register `Microsoft.App` and `Microsoft.Web`.
+   - Ask subscription admin to register `Microsoft.App` and `Microsoft.Web`.
 4. **Cosmos regional capacity errors**
-	- Move Cosmos to an allowed region (for example `canadacentral`) and keep app hosting region unchanged.
+   - Move Cosmos to an allowed region (for example `canadacentral`) and keep app hosting region unchanged.
 5. **Lab continuity strategy**
-	- Keep participants progressing with backend-first deployment path; static frontend deployment can be a follow-on step.
+   - Keep participants progressing with backend-first deployment path; static frontend deployment can be a follow-on step.
 
 ### 9:00 - 9:30 | Welcome & Lab 00: Environment Setup (30 min)
 
 **Objectives:**
+
 - Establish psychological safety and excitement
 - Verify all participants have working development environments
 - Set expectations for the day
@@ -71,16 +76,19 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 | 9:28-9:30 | Quick poll: thumbs up/down on environment status |
 
 **Pacing Markers:**
+
 - By 9:20 (midpoint): 70% should have VS Code/Codespace open
 - By 9:25: 90% should have Python environment activated
 - By 9:30: 100% should show successful test run or be paired with someone who has
 
 **If Behind:**
+
 - Pair struggling participants with those who finished early
 - Have facilitator circulate to troubleshoot top 3 issues
 - Extend by 5 min max; cut intro content, not setup time
 
 **Key Checkpoints:**
+
 - [ ] Can run `python --version` (3.11+)
 - [ ] Can run `pytest` with no errors
 - [ ] Azure credentials loaded (environment variables set)
@@ -90,6 +98,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 9:30 - 10:00 | Lab 01: Understanding Agents (30 min)
 
 **Objectives:**
+
 - Build mental model of AI agents vs. simple LLM calls
 - Understand the three-agent pattern
 - Review intent classification concepts
@@ -103,21 +112,25 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 | 9:55-10:00 | Transition to Lab 02 |
 
 **Pacing Markers:**
+
 - By 9:45: All participants understand QueryAgent → RouterAgent → ActionAgent flow
 - By 9:55: Group has classified 5+ sample intents together
 - By 10:00: Ready to move to Azure MCP setup
 
 **If Behind:**
+
 - At 9:45, if concepts unclear: use whiteboard to draw data flow
 - Focus on understanding, not hands-on coding (exercises are take-home)
 - Keep energy high - this is foundational knowledge
 
 **Key Checkpoints:**
+
 - [ ] Participant can explain why multi-agent > monolithic
 - [ ] Participant understands the three-agent pattern
 - [ ] Participant can identify intent categories
 
 **Intervention Points:**
+
 - Common confusion: Agent vs. prompt engineering. Clarify the loop.
 - This is a conceptual lab - exercises can be completed later
 - Keep discussion focused on architecture, not implementation details
@@ -127,6 +140,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 10:00 - 10:30 | Lab 02: Azure MCP Setup (30 min)
 
 **Objectives:**
+
 - Configure Model Context Protocol connection to Azure
 - Verify Azure OpenAI and Azure AI Search connectivity
 - Understand enterprise security context
@@ -139,21 +153,25 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 | 10:25-10:30 | Verify all connections; troubleshoot stragglers |
 
 **Pacing Markers:**
+
 - By 10:15 (midpoint): 60% should have Azure OpenAI connection verified
 - By 10:25: 85% should have both OpenAI and Search connected
 - By 10:30: 100% should be ready (or have noted issue for later)
 
 **If Behind:**
+
 - This lab is configuration-heavy; expect variance
 - Have backup credentials ready for authentication issues
 - If >30% struggling at 10:20, do group walkthrough on projector
 
 **Key Checkpoints:**
+
 - [ ] Azure OpenAI endpoint responds
 - [ ] Azure AI Search returns sample query
 - [ ] MCP configuration file is valid JSON
 
 **Intervention Points:**
+
 - Most common issue: Azure subscription permissions
 - Watch for: Expired tokens or wrong region endpoints
 - Escalate: Any persistent 403/401 errors to Azure admin immediately
@@ -165,6 +183,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 10:30 - 11:15 | Lab 03: Spec-Driven Development (45 min)
 
 **Objectives:**
+
 - Learn to write specifications before code
 - Practice prompt engineering for code generation
 - Experience AI-assisted development workflow
@@ -178,21 +197,25 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 | 11:10-11:15 | Share examples; discuss spec quality |
 
 **Pacing Markers:**
+
 - By 10:50 (midpoint): 50% should have draft spec written
 - By 11:00: 80% should have spec ready for code generation
 - By 11:10: 70% should have generated initial code
 
 **If Behind:**
+
 - Provide spec template at 10:50 for those struggling
 - Focus on one strong spec rather than multiple weak ones
 - Code generation can be demoed if time is tight
 
 **Key Checkpoints:**
+
 - [ ] Spec includes clear inputs, outputs, and behavior description
 - [ ] Generated code matches spec intent (even if imperfect)
 - [ ] Participant can iterate on spec to improve output
 
 **Intervention Points:**
+
 - Common mistake: Specs too vague ("make it good")
 - Watch for: Over-engineering specs (analysis paralysis)
 - Guide toward: Specific, testable requirements
@@ -202,6 +225,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 11:15 - 11:30 | Break (15 min)
 
 **Facilitator Actions:**
+
 - Encourage participants to step away from screens
 - Be available for 1:1 questions
 - Assess energy level; adjust afternoon pacing if needed
@@ -212,6 +236,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 11:30 - 12:30 | Lab 04: Build RAG Pipeline (60 min)
 
 **Objectives:**
+
 - Implement complete Retrieval-Augmented Generation pipeline
 - Connect vector search to language model
 - Build RetrieveAgent with citations
@@ -229,25 +254,28 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 
 **Pacing Markers:**
 
-| Checkpoint | Time | Expected Completion |
-|------------|------|---------------------|
-| Index verified | 11:50 | 100% |
-| Search tool working | 12:10 | 70% |
-| RetrieveAgent complete | 12:25 | 60% |
+| Checkpoint             | Time  | Expected Completion |
+| ---------------------- | ----- | ------------------- |
+| Index verified         | 11:50 | 100%                |
+| Search tool working    | 12:10 | 70%                 |
+| RetrieveAgent complete | 12:25 | 60%                 |
 
 **Note:** Index is pre-created, so participants focus on search and generation only.
 
 **If Behind:**
+
 - At 11:55, if <70% have search working: provide search_tool.py solution
 - At 12:15, if <50% have agent: do live coding demo
 - Always preserve 5 min at end for quick demos
 
 **Key Checkpoints:**
+
 - [ ] Pre-created index verified (32 documents)
 - [ ] Search query returns relevant chunks
 - [ ] LLM generates response using retrieved context
 
 **Intervention Points:**
+
 - Biggest challenge: Debugging embedding dimension mismatches
 - Watch for: Participants skipping validation steps
 - Red flag: Anyone stuck on same error for >10 min
@@ -258,6 +286,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 12:30 - 1:00 | Lunch (30 min)
 
 **Facilitator Actions:**
+
 - Take a real break yourself
 - Have informal conversations about morning learnings
 - Don't troubleshoot during lunch (unless critical blocker)
@@ -268,6 +297,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 1:00 - 2:30 | Lab 05: Agent Orchestration (90 min)
 
 **Objectives:**
+
 - Coordinate multiple agents in a pipeline
 - Implement handoff protocols between agents
 - Add session context for multi-turn conversations
@@ -283,26 +313,29 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 
 **Pacing Markers:**
 
-| Checkpoint | Time | Expected Completion |
-|------------|------|---------------------|
-| QueryAgent working | 1:35 | 70% |
-| RouterAgent working | 1:55 | 60% |
-| Pipeline connected | 2:15 | 55% |
-| Multi-turn tested | 2:30 | 50% |
+| Checkpoint          | Time | Expected Completion |
+| ------------------- | ---- | ------------------- |
+| QueryAgent working  | 1:35 | 70%                 |
+| RouterAgent working | 1:55 | 60%                 |
+| Pipeline connected  | 2:15 | 55%                 |
+| Multi-turn tested   | 2:30 | 50%                 |
 
 **If Behind:**
+
 - At 1:40, if <50% have QueryAgent: provide solution snippet
 - At 2:00, if <40% have RouterAgent: do live coding demo
 - At 2:20, if significantly behind: focus on understanding flow over coding
 - Ensure everyone understands the pipeline before moving on
 
 **Key Checkpoints:**
+
 - [ ] QueryAgent extracts intent and entities
 - [ ] RouterAgent dispatches to correct ActionAgent
 - [ ] Pipeline handles multi-turn conversations
 - [ ] Session context persists across turns
 
 **Intervention Points:**
+
 - Common issue: Agents in infinite loops
 - Watch for: Over-complicated orchestration logic
 - Guide toward: Simple, debuggable patterns first
@@ -313,6 +346,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 2:30 - 3:45 | Lab 06: Deploy with azd (75 min)
 
 **Objectives:**
+
 - Package application for Azure deployment
 - Use Azure Developer CLI for infrastructure provisioning
 - Deploy working agent to cloud
@@ -328,28 +362,31 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 
 **Pacing Markers:**
 
-| Checkpoint | Time | Expected Completion |
-|------------|------|---------------------|
-| azd configured | 2:55 | 80% |
-| Provisioning started | 3:20 | 70% |
-| Deployment complete | 3:40 | 55% |
-| Tested in cloud | 3:45 | 50% |
+| Checkpoint           | Time | Expected Completion |
+| -------------------- | ---- | ------------------- |
+| azd configured       | 2:55 | 80%                 |
+| Provisioning started | 3:20 | 70%                 |
+| Deployment complete  | 3:40 | 55%                 |
+| Tested in cloud      | 3:45 | 50%                 |
 
 **Note:** Deployment has high variance due to Azure subscription limits and quotas.
 
 **If Behind:**
+
 - At 3:00, if <60% configured: distribute pre-made azd config
 - At 3:25, if many waiting on provisioning: show what successful deployment looks like
 - If quota errors: have backup resource group or demo deployed instance
 - Celebrate ANY successful deployment loudly
 
 **Key Checkpoints:**
+
 - [ ] `azd env` shows correct configuration
 - [ ] `azd provision` completes without errors
 - [ ] `azd deploy` pushes application code
 - [ ] Deployed endpoint responds to requests
 
 **Intervention Points:**
+
 - Most common issue: Azure quota exceeded
 - Watch for: Wrong region selection causing capacity errors
 - Red flag: Subscription spending limits about to be hit
@@ -360,6 +397,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 ### 3:45 - 4:00 | Wrap-up & Lab 07 Intro (15 min)
 
 **Objectives:**
+
 - Celebrate accomplishments
 - Preview stretch content for continued learning
 - Gather feedback
@@ -374,6 +412,7 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 **No pacing markers needed** - this is flexible closing time.
 
 **Key Checkpoints:**
+
 - [ ] Every participant can articulate one thing they learned
 - [ ] Stretch content links shared
 - [ ] Feedback collected from >80% of participants
@@ -386,18 +425,21 @@ Use this rapid triage sequence when multiple participants are blocked by Azure a
 Use this framework to decide when to intervene:
 
 ### Green Zone - Productive Struggle
+
 - Participant is engaged and making attempts
 - Error messages are being read and researched
 - Questions are specific and show understanding
 - **Action:** Observe, encourage, let them work through it
 
 ### Yellow Zone - Consider Intervening
+
 - Same error for 5+ minutes without progress
 - Visible frustration or disengagement
 - Asking very broad questions ("Why doesn't it work?")
 - **Action:** Check in with open question, offer hint, pair with peer
 
 ### Red Zone - Immediate Intervention
+
 - Technical blocker affecting multiple participants
 - Participant visibly upset or shutting down
 - Error that cannot be resolved without facilitator help
@@ -418,24 +460,28 @@ Use this framework to decide when to intervene:
 ## Contingency Plans
 
 ### If 30+ minutes behind schedule:
+
 - Skip extension exercises in current and remaining labs
 - Convert hands-on to live coding with participation
 - Compress breaks (minimum 5 min for each scheduled break)
 - Lab 07 becomes take-home only
 
 ### If Azure services have outage:
+
 - Switch to local development mode (mock endpoints)
 - Use cached responses for demo purposes
 - Focus on code structure and patterns over working API calls
 - Document issue for post-hackathon support
 
 ### If significant portion (>30%) struggling:
+
 - Pause for group teaching moment
 - Create impromptu help tables (those ahead help those behind)
 - Simplify remaining exercises
 - Ensure everyone completes core path even if reduced scope
 
 ### If running ahead:
+
 - Allow more exploration time
 - Add extension exercises
 - Deeper Q&A sessions

@@ -240,14 +240,14 @@ The three-agent system processes each user query through a coordinated pipeline:
 
 ![Deployment Infrastructure](./docs/architecture/deployment-infrastructure.jpg)
 
-| 🔧 Service         | 📝 Purpose                                 |
-| ------------------ | ------------------------------------------ |
-| 🤖 Azure OpenAI    | Intent classification, response generation |
-| 📦 Container Apps  | Backend API hosting                        |
+| 🔧 Service         | 📝 Purpose                                                       |
+| ------------------ | ---------------------------------------------------------------- |
+| 🤖 Azure OpenAI    | Intent classification, response generation                       |
+| 📦 Container Apps  | Backend API hosting                                              |
 | 🌐 Static Web Apps | Frontend hosting (optional in backend-first lab deployment path) |
-| 💾 Cosmos DB       | Session and audit storage                  |
-| 🔍 AI Search       | Knowledge base search                      |
-| 🔐 Key Vault       | Secrets management                         |
+| 💾 Cosmos DB       | Session and audit storage                                        |
+| 🔍 AI Search       | Knowledge base search                                            |
+| 🔐 Key Vault       | Secrets management                                               |
 
 ---
 
