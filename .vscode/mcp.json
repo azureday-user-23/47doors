@@ -3,6 +3,16 @@
     "azure": {
       "command": "npx",
       "args": ["-y", "@azure/mcp@latest"]
+    },
+    "47doors": {
+      "command": "python",
+      "args": ["backend/mcp_main.py"],
+      "env": {
+        "AZURE_OPENAI_ENDPOINT": "${env:AZURE_OPENAI_ENDPOINT}",
+        "AZURE_OPENAI_API_KEY": "${env:AZURE_OPENAI_API_KEY}",
+        "AZURE_SEARCH_ENDPOINT": "${env:AZURE_SEARCH_ENDPOINT}",
+        "AZURE_SEARCH_API_KEY": "${env:AZURE_SEARCH_API_KEY}"
+      }
     }
   }
 }
